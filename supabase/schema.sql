@@ -1,24 +1,33 @@
--- Matchstick dashboard: user profiles, roles and the shared workspace.
--- Run once in Supabase → SQL Editor → New query → paste → Run.
+-- Matchstick dashboard: invite-only accounts, roles, per-feature permissions
+-- and the shared workspace.
+--
+-- Run in Supabase → SQL Editor → New query → paste → Run.
+-- Safe to run again on an existing project: it upgrades in place and keeps
+-- all accounts and workspace data.
 --
 -- Roles
---   pending : signed up, waiting for an admin; cannot see anything
---   viewer  : can read the calendar and dashboard, cannot change anything
---   editor  : can add and update calendar content, tasks and accounts
---   admin   : everything an editor can do, plus manage users and roles
+--   admin    : everything, including the admin dashboard
+--   editor   : whatever the "Editor" column of the permission matrix allows
+--   viewer   : whatever the "Viewer" column of the permission matrix allows
+--   disabled : no access (used to remove someone)
 --
--- The first person to sign up becomes admin automatically. Everyone after
--- that starts as "pending" until an admin gives them a role.
+-- Each feature has a level: none (hidden) / view / edit. A person's level is
+-- their personal override if one is set, otherwise their role's level.
+-- Accounts are invite-only: an admin adds an invite, then the person gets an
+-- email link, sets a password and is in with the invited role.
 
 -- ── Tables ────────────────────────────────────────────────────────────────
 create table if not exists public.profiles (
   id         uuid primary key references auth.users (id) on delete cascade,
   email      text not null,
   full_name  text not null default '',
-  role       text not null default 'pending'
-             check (role in ('pending', 'viewer', 'editor', 'admin')),
+  role       text not null default 'disabled',
   created_at timestamptz not null default now()
 );
+alter table public.profiles add column if not exists overrides    jsonb   not null default '{}'::jsonb;
+alter table public.profiles add column if not exists password_set boolean not null default true;
+alter table public.profiles add column if not exists invited_by   uuid references auth.users (id);
+alter table public.profiles alter column role set default 'disabled';
 
 create table if not exists public.workspace (
   id         int primary key default 1 check (id = 1),
@@ -27,24 +36,73 @@ create table if not exists public.workspace (
   updated_by uuid references auth.users (id)
 );
 
+create table if not exists public.invites (
+  email      text primary key check (email = lower(email)),
+  full_name  text not null default '',
+  role       text not null check (role in ('admin', 'editor', 'viewer')),
+  overrides  jsonb not null default '{}'::jsonb,
+  invited_by uuid references auth.users (id),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.role_permissions (
+  role  text primary key check (role in ('editor', 'viewer')),
+  perms jsonb not null default '{}'::jsonb
+);
+insert into public.role_permissions (role, perms) values
+  ('editor', '{"calendar":"edit","tasks":"edit","clients":"edit","handles":"view","approved":"view","workflow":"edit","uiux":"edit","performance":"edit","development":"edit","team":"view","weekly":"edit","reports":"view","settings":"edit"}'),
+  ('viewer', '{"calendar":"view","tasks":"view","clients":"view","handles":"view","approved":"view","workflow":"view","uiux":"view","performance":"view","development":"view","team":"view","weekly":"view","reports":"view","settings":"view"}')
+on conflict (role) do nothing;
+
 -- ── Helpers ───────────────────────────────────────────────────────────────
 create or replace function public.my_role()
 returns text language sql stable security definer set search_path = '' as $$
   select role from public.profiles where id = auth.uid()
 $$;
 
--- New sign-up → profile row. First user ever becomes admin.
+-- True when the signed-in person has "edit" on at least one of the features.
+create or replace function public.can_edit_any(features text[])
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1
+    from public.profiles p
+    left join public.role_permissions rp on rp.role = p.role
+    cross join unnest(features) as f
+    where p.id = auth.uid()
+      and p.role in ('editor', 'viewer')
+      and coalesce(p.overrides ->> f, rp.perms ->> f, 'none') = 'edit'
+  )
+$$;
+
+-- ── Triggers ──────────────────────────────────────────────────────────────
+-- Disable the triggers while migrating old rows.
+drop trigger if exists protect_profile on public.profiles;
+alter table public.profiles drop constraint if exists profiles_role_check;
+update public.profiles set role = 'disabled' where role = 'pending';
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('admin', 'editor', 'viewer', 'disabled'));
+
+-- New account → profile. The very first account becomes admin; after that an
+-- invite is required, and the invite decides the role.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
+declare inv public.invites%rowtype;
 begin
-  insert into public.profiles (id, email, full_name, role)
-  values (
-    new.id,
-    new.email,
-    coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    case when exists (select 1 from public.profiles where role = 'admin')
-         then 'pending' else 'admin' end
-  );
+  if not exists (select 1 from public.profiles where role = 'admin') then
+    insert into public.profiles (id, email, full_name, role, password_set)
+    values (new.id, lower(new.email),
+            coalesce(new.raw_user_meta_data ->> 'full_name', ''), 'admin', true);
+    return new;
+  end if;
+
+  select * into inv from public.invites where email = lower(new.email);
+  if not found then
+    raise exception 'This workspace is invite-only. Ask an admin to invite %.', new.email;
+  end if;
+
+  insert into public.profiles (id, email, full_name, role, overrides, password_set, invited_by)
+  values (new.id, lower(new.email), inv.full_name, inv.role, inv.overrides, false, inv.invited_by);
+  delete from public.invites where email = inv.email;
   return new;
 end $$;
 
@@ -53,15 +111,18 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Only admins may change roles; never leave the workspace without an admin.
+-- People may edit their own name and password flag; only admins may change
+-- roles or permissions. Never leave the workspace without an admin.
 create or replace function public.protect_profile()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if (new.role is distinct from old.role
-      or new.email is distinct from old.email
-      or new.id <> old.id)
-     and coalesce(public.my_role(), '') <> 'admin' then
-    raise exception 'Only admins can change roles';
+  if auth.uid() is not null and coalesce(public.my_role(), '') <> 'admin'
+     and (new.role is distinct from old.role
+          or new.overrides is distinct from old.overrides
+          or new.email is distinct from old.email
+          or new.invited_by is distinct from old.invited_by
+          or new.id <> old.id) then
+    raise exception 'Only admins can change roles and permissions';
   end if;
   if old.role = 'admin' and new.role <> 'admin'
      and not exists (select 1 from public.profiles
@@ -71,14 +132,46 @@ begin
   return new;
 end $$;
 
-drop trigger if exists protect_profile on public.profiles;
 create trigger protect_profile
   before update on public.profiles
   for each row execute function public.protect_profile();
 
--- ── Row level security (this is what actually enforces the roles) ─────────
-alter table public.profiles  enable row level security;
-alter table public.workspace enable row level security;
+-- Per-feature edit control on the workspace. Each part of the data belongs to
+-- the pages that edit it; a change to that part needs "edit" on one of them.
+create or replace function public.guard_workspace()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare k text;
+begin
+  if auth.uid() is null or public.my_role() = 'admin' then
+    return new;
+  end if;
+  for k in
+    select jsonb_object_keys(coalesce(old.data, '{}'::jsonb) || coalesce(new.data, '{}'::jsonb))
+  loop
+    if (new.data -> k) is distinct from (old.data -> k)
+       and not public.can_edit_any(case k
+             when 'items'     then array['calendar', 'workflow']
+             when 'checks'    then array['tasks']
+             when 'clients'   then array['clients']
+             when 'workTasks' then array['uiux', 'performance', 'development', 'weekly']
+             when 'settings'  then array['settings']
+             else array[]::text[] end) then
+      raise exception 'You do not have permission to change this part of the workspace (%)', k;
+    end if;
+  end loop;
+  return new;
+end $$;
+
+drop trigger if exists guard_workspace on public.workspace;
+create trigger guard_workspace
+  before update on public.workspace
+  for each row execute function public.guard_workspace();
+
+-- ── Row level security ────────────────────────────────────────────────────
+alter table public.profiles         enable row level security;
+alter table public.workspace        enable row level security;
+alter table public.invites          enable row level security;
+alter table public.role_permissions enable row level security;
 
 drop policy if exists "profiles: read own or admin"   on public.profiles;
 drop policy if exists "profiles: update own or admin" on public.profiles;
@@ -92,27 +185,46 @@ create policy "profiles: update own or admin" on public.profiles
 
 drop policy if exists "workspace: members read"   on public.workspace;
 drop policy if exists "workspace: editors update" on public.workspace;
+drop policy if exists "workspace: members update" on public.workspace;
 drop policy if exists "workspace: admin creates"  on public.workspace;
 create policy "workspace: members read" on public.workspace
   for select to authenticated
   using (public.my_role() in ('viewer', 'editor', 'admin'));
-create policy "workspace: editors update" on public.workspace
+create policy "workspace: members update" on public.workspace
   for update to authenticated
-  using (public.my_role() in ('editor', 'admin'))
-  with check (public.my_role() in ('editor', 'admin'));
+  using (public.my_role() in ('viewer', 'editor', 'admin'))
+  with check (public.my_role() in ('viewer', 'editor', 'admin'));
 create policy "workspace: admin creates" on public.workspace
   for insert to authenticated
   with check (public.my_role() = 'admin');
 
--- Live updates: everyone sees each other's calendar changes without refreshing.
-do $$ begin
-  alter publication supabase_realtime add table public.workspace;
-exception when duplicate_object then null; end $$;
+drop policy if exists "invites: admin only" on public.invites;
+create policy "invites: admin only" on public.invites
+  for all to authenticated
+  using (public.my_role() = 'admin')
+  with check (public.my_role() = 'admin');
+
+drop policy if exists "role_permissions: members read" on public.role_permissions;
+drop policy if exists "role_permissions: admin write"  on public.role_permissions;
+create policy "role_permissions: members read" on public.role_permissions
+  for select to authenticated
+  using (public.my_role() in ('viewer', 'editor', 'admin'));
+create policy "role_permissions: admin write" on public.role_permissions
+  for update to authenticated
+  using (public.my_role() = 'admin')
+  with check (public.my_role() = 'admin');
 
 -- ── Table privileges ──────────────────────────────────────────────────────
 -- Newer Supabase projects do not grant these automatically. Signed-in users
--- get table access here; the row level security policies above still decide
--- what each role may actually read or change. Signed-out visitors get nothing.
+-- get table access here; the policies and triggers above still decide what
+-- each person may actually read or change. Signed-out visitors get nothing.
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert, update on public.workspace to authenticated;
+grant select, insert, update, delete on public.invites to authenticated;
+grant select, update on public.role_permissions to authenticated;
+
+-- Live updates: everyone sees each other's changes without refreshing.
+do $$ begin
+  alter publication supabase_realtime add table public.workspace;
+exception when duplicate_object then null; end $$;
