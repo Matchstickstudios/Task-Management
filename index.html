@@ -165,6 +165,31 @@ body.locked .shell{visibility:hidden}
  .gate{padding:14px;align-items:start;padding-top:8vh}
  .gatecard{padding:22px}
 }
+.dlgshade{position:fixed;inset:0;background:#201e1b59;backdrop-filter:blur(2px);display:grid;place-items:center;padding:20px;z-index:60;opacity:0;transition:opacity .15s}
+.dlgshade.show{opacity:1}
+.dlg{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px #201e1b2e;width:min(520px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;transform:translateY(8px);transition:transform .15s}
+.dlgshade.show .dlg{transform:none}
+.dlg.wide{width:min(640px,100%)}
+.dlghead{padding:18px 20px 0}
+.dlghead .eyebrow{margin-bottom:4px}
+.dlghead h2{font-size:17px;letter-spacing:-.03em;margin:0}
+.dlgtext{color:var(--muted);font-size:12.5px;margin:6px 0 0;white-space:pre-line}
+.dlgbody{padding:16px 20px;overflow:auto}
+.dlgbody .fieldgrid{gap:12px}
+.dlgbody .field label{font-size:11px;font-weight:600;color:#5e5a54}
+.dlgbody .field input,.dlgbody .field select,.dlgbody .field textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+.dlgbody .field textarea{min-height:72px;resize:vertical}
+.dlgbody .field input:focus,.dlgbody .field select:focus,.dlgbody .field textarea:focus{outline:none;border-color:var(--ember);box-shadow:0 0 0 3px var(--soft)}
+.dlgbody .field.bad input,.dlgbody .field.bad select{border-color:var(--ember)}
+.dlgbody .hint{display:block;font-size:10.5px;color:var(--muted);margin-top:4px}
+.dlgerr{color:var(--ember);font-size:12px;min-height:0;margin:0 20px}
+.dlgerr:not(:empty){margin-bottom:6px}
+.dlgfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:#fcfbf9;border-radius:0 0 12px 12px}
+.dlgfoot .btn{padding:10px 16px;font-size:13px}
+.btn.danger{background:var(--ember);border-color:var(--ember);color:#fff}
+.dlg.noform .dlgbody{display:none}
+.dlg.noform .dlghead{padding-bottom:18px}
+@media(max-width:640px){.dlgshade{place-items:end center;padding:0}.dlg,.dlg.wide{width:100%;border-radius:14px 14px 0 0;max-height:92vh}.dlgfoot{border-radius:0;padding-bottom:max(14px,env(safe-area-inset-bottom))}.dlgfoot .btn{flex:1}.dlgbody .fieldgrid{grid-template-columns:1fr}.dlgbody .field input,.dlgbody .field select,.dlgbody .field textarea{font-size:16px}}
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="status"><i class="dot"></i><span>Status board</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
 <button data-view="clients"><i class="dot"></i><span>Account setup</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
@@ -429,7 +454,7 @@ function syncBatchCounts(){
  if(!document.getElementById('batchFirstPublish').value)document.getElementById('batchFirstPublish').value=document.getElementById('batchStart').value;
  document.getElementById('batchHint').textContent=c.id==='cocoon'?'Cocoon Ventures: 45-day cycle with 3 blogs per cycle. Adjust quantities before generating.':'Quantities are prefilled from the account commitment.';
 }
-function scheduleBatch(){
+async function scheduleBatch(){
  if(!requireEdit('calendar'))return;
  const c=db.clients.find(x=>x.id===document.getElementById('batchClient').value);if(!c)return;
  const start=document.getElementById('batchStart').value,first=document.getElementById('batchFirstPublish').value||start;
@@ -439,7 +464,7 @@ function scheduleBatch(){
  const ordered=[];counts.forEach(([format,count])=>{for(let n=0;n<count;n++)ordered.push(format)});
  if(!ordered.length){toast('Enter at least one creative');return}
  const dup=db.items.filter(x=>x.clientId===c.id&&x.cycleStart===start).length;
- if(dup&&!confirm(`${c.name} already has ${dup} item(s) generated for the cycle starting ${start}. Generate ${ordered.length} more anyway?`))return;
+ if(dup&&!await confirmBox(`${c.name} already has ${dup} item(s) generated for the cycle starting ${start}. Generate ${ordered.length} more anyway?`,{title:'Generate more items?',ok:'Generate anyway'}))return;
  ordered.forEach((format,i)=>{
   const pub=dateShift(first,Math.round(i*days/ordered.length));
   const design=dateShift(pub,-10),revision=dateShift(pub,-6),approval=dateShift(pub,-3);
@@ -458,8 +483,18 @@ function editItem(id,k,v){let i=db.items.find(x=>x.id===id);if(i){i[k]=v;save();
 function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();document.getElementById('monthTitle').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});document.getElementById('monthPicker').value=y+'-'+String(m+1).padStart(2,'0');let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');for(let n=0;n<42;n++){let d=new Date(start);d.setDate(start.getDate()+n);let ds=iso(d),items=db.items.filter(i=>calendarMilestones(i).some(m=>m[1]===ds));html+=`<div class="day ${d.getMonth()!==m?'muted':''} ${ds===iso(new Date())?'today':''} ${ds===selectedDate?'selected':''}" onclick="selectDay('${ds}')"><div class="daynum">${d.getDate()}</div>${items.slice(0,3).map(i=>{const ms=calendarMilestones(i).find(m=>m[1]===ds);const c=db.clients.find(x=>x.id===i.clientId);const col=c?.color||defaultColor(i.clientId);return `<span class="event" style="background:${col}22;color:${col};border-left:3px solid ${col}">${esc(clientName(i.clientId))} · ${esc(ms?.[0]||'Post')}</span>`}).join('')}${items.length>3?`<span class="event">+${items.length-3} more</span>`:''}</div>`}document.getElementById('calendarGrid').innerHTML=html;renderSelectedDay()}
 function selectDay(d){selectedDate=d;renderCalendar()}function renderSelectedDay(){let items=db.items.filter(i=>calendarMilestones(i).some(m=>m[1]===selectedDate));let tasks=makeTasks(selectedDate);document.getElementById('selectedDayTasks').innerHTML=`<h3>${parseDate(selectedDate).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h3>`+(items.length?items.flatMap(i=>calendarMilestones(i).filter(m=>m[1]===selectedDate).map(m=>`<div class="task"><div class="tasktime">${esc(m[0])}</div><div><strong>${esc(i.title)}</strong><small>${esc(clientName(i.clientId))} · ${esc(i.status)}</small></div><span class="tag">${esc(m[0])}</span></div>`)).join(''):'<div class="empty">No content scheduled for this date.</div>')+`<p class="note" style="margin-top:10px">${tasks.length} related production task(s) will appear in the daily queue.</p>`}
 function shiftMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}document.getElementById('monthPicker').onchange=e=>{if(e.target.value){let [y,m]=e.target.value.split('-').map(Number);month=new Date(y,m-1,1);renderCalendar()}};document.getElementById('taskDate').value=iso(new Date());document.getElementById('taskDate').onchange=renderTasks;
-function addClient(){if(!requireEdit('clients'))return;let name=prompt('Account / brand name?');if(!name)return;let id='c_'+Date.now();db.clients.push({id,name,type:'Client',target:0,static:null,reels:null,carousel:null,instagram:'',drive:''});save();toast('Account added')}
-function addContentPrompt(){if(!requireEdit('calendar','workflow'))return;if(!db.clients.length)return;let client=prompt('Enter account name exactly:\n'+db.clients.map(c=>c.name).join('\n'));if(!client)return;let c=db.clients.find(x=>x.name.toLowerCase()===client.toLowerCase());if(!c){toast('Account not found — add it under Client accounts');return}let title=prompt('Content title / working name?');if(!title)return;let format=prompt('Format: Static, Reel or Carousel','Reel')||'Reel';let publish=prompt('Publish date (YYYY-MM-DD), optional','');let due=prompt('Production due date (YYYY-MM-DD), optional','');const pub=publish||'';const design=due||(pub?dateShift(pub,-10):'');db.items.push({id:'i_'+Date.now(),clientId:c.id,title,format,owner:'',status:'Brief pending',dueDate:design,designDate:design,revisionDate:pub?dateShift(pub,-6):'',approvalDate:pub?dateShift(pub,-3):'',publishDate:pub,asset:''});save();toast('Content item created')}
+async function addClient(){if(!requireEdit('clients'))return;const v=await dialog({eyebrow:'Account setup',title:'Add account',fields:[{name:'name',label:'Account / brand name',required:true,full:true,placeholder:'e.g. Bloom Cafe'},{name:'type',label:'Type',type:'select',options:['Client','In-house'],value:'Client'},{name:'target',label:'Posts per month',type:'number',value:0}],ok:'Add account'});if(!v)return;if(db.clients.some(c=>c.name.toLowerCase()===v.name.toLowerCase())){toast('An account with that name already exists');return}let id='c_'+Date.now();db.clients.push({id,name:v.name,type:v.type,target:+v.target||0,static:null,reels:null,carousel:null,instagram:'',drive:''});save();toast('Account added')}
+async function addContentPrompt(){if(!requireEdit('calendar','workflow'))return;if(!db.clients.length){toast('Add an account first under Account setup');return}
+ const v=await dialog({eyebrow:'Content calendar',title:'Add content item',fields:[
+  {name:'client',label:'Account',type:'select',full:true,options:db.clients.map(c=>({value:c.id,label:c.name}))},
+  {name:'title',label:'Content title / working name',required:true,full:true},
+  {name:'format',label:'Format',type:'select',options:['Reel','Static','Carousel'],value:'Reel'},
+  {name:'owner',label:'Owner',type:'select',options:[{value:'',label:'Unassigned'},...TEAM.map(t=>t.name)]},
+  {name:'publish',label:'Publish date',type:'date'},
+  {name:'due',label:'Production due date',type:'date',hint:'Leave empty for 10 days before publishing'}],ok:'Create item'});
+ if(!v)return;const c=db.clients.find(x=>x.id===v.client);if(!c)return;
+ const pub=v.publish||'',design=v.due||(pub?dateShift(pub,-10):'');
+ db.items.push({id:'i_'+Date.now(),clientId:c.id,title:v.title,format:v.format,owner:v.owner,status:'Brief pending',dueDate:design,designDate:design,revisionDate:pub?dateShift(pub,-6):'',approvalDate:pub?dateShift(pub,-3):'',publishDate:pub,asset:''});save();toast('Content item created')}
 function generateTasks(force){renderTasks();renderOverview();if(force)toast('Daily task queue refreshed')}
 function saveSettings(){if(!requireEdit('settings'))return;db.settings={masterDrive:document.getElementById('masterDrive').value,planningLink:document.getElementById('planningLink').value,teamLink:document.getElementById('teamLink').value};save();toast('Shared links saved')}
 function renderSettings(){['masterDrive','planningLink','teamLink'].forEach(k=>document.getElementById(k).value=db.settings?.[k]||'')}
@@ -473,19 +508,24 @@ function recommendOwner(dept,taskName=''){
  if(/reel|poster|creative|script|hook|social|content|video|ad creative|carousel|static/.test(t))return 'Akhil';
  return 'Rohit';
 }
-function addWorkTask(dept='General'){
+async function addWorkTask(dept='General'){
  if(!requireEdit(...({'UI/UX':['uiux'],Performance:['performance'],Development:['development']}[dept]||WORK_FEATURES)))return;
- const name=prompt('Task name / deliverable?');if(!name)return;
- const project=prompt('Client / project name?','Internal');if(project===null)return;
- const suggested=recommendOwner(dept,name);
- const owner=prompt('Primary owner (suggested: '+suggested+')',suggested);if(!owner)return;
- const deadline=prompt('Deadline (YYYY-MM-DD), optional','')||'';
- const priority=prompt('Priority: Low, Medium, High or Urgent','Medium')||'Medium';
- const deliverable=prompt('Expected deliverable?','')||'';
- const reviewer=prompt('Reviewer / approval owner?','')||'';
- const department=dept==='General'?(prompt('Department?','Strategy')||'Strategy'):dept;
- const status='Backlog';
- db.workTasks.push({id:'w_'+Date.now(),name,project,department,owner,support:[],priority,startDate:iso(new Date()),deadline,status,dependencies:'',deliverable,reviewer,notes:''});
+ const names=TEAM.map(t=>t.name);
+ const fields=[
+  {name:'name',label:'Task name / deliverable',required:true,full:true,placeholder:'e.g. Diwali campaign reel'},
+  {name:'project',label:'Client / project',value:'Internal',type:'select',options:['Internal',...db.clients.map(c=>c.name)]}];
+ if(dept==='General')fields.push({name:'department',label:'Department',type:'select',options:['Strategy','Creative','Performance','Development','UI/UX'],value:'Strategy'});
+ fields.push(
+  {name:'owner',label:'Primary owner',type:'select',options:[{value:'',label:'Suggest automatically'},...names]},
+  {name:'priority',label:'Priority',type:'select',options:['Low','Medium','High','Urgent'],value:'Medium'},
+  {name:'deadline',label:'Deadline',type:'date'},
+  {name:'reviewer',label:'Reviewer / approval owner',type:'select',options:[{value:'',label:'None'},...names]},
+  {name:'deliverable',label:'Expected deliverable',full:true,placeholder:'What should be handed over?'});
+ const v=await dialog({eyebrow:dept==='General'?'Team workflow':dept,title:'Assign a task',fields,ok:'Assign task',wide:true});
+ if(!v)return;
+ const department=dept==='General'?v.department:dept;
+ const owner=v.owner||recommendOwner(department,v.name);
+ db.workTasks.push({id:'w_'+Date.now(),name:v.name,project:v.project,department,owner,support:[],priority:v.priority,startDate:iso(new Date()),deadline:v.deadline,status:'Backlog',dependencies:'',deliverable:v.deliverable,reviewer:v.reviewer,notes:''});
  save();toast('Task added · owner: '+owner);
 }
 function workRows(filter){
@@ -817,7 +857,7 @@ function renderBills(){
 async function addBill(){
  const m=document.getElementById('billMonth').value,amount=+document.getElementById('billAmount').value;
  if(!m||!(amount>0)){toast('Choose a month and enter an amount');return}
- if(bills.some(b=>b.client_id===clEditing&&monthKey(b.period)===m&&b.status!=='cancelled')&&!confirm('There is already a bill for '+monthName(m)+'. Add another?'))return;
+ if(bills.some(b=>b.client_id===clEditing&&monthKey(b.period)===m&&b.status!=='cancelled')&&!await confirmBox('There is already a bill for '+monthName(m)+'. Add another?',{title:'Duplicate bill',ok:'Add another'}))return;
  const {data,error}=await sb.from('client_invoices').insert({client_id:clEditing,period:m+'-01',amount,due_date:document.getElementById('billDue').value||null,notes:document.getElementById('billNote').value.trim()}).select().single();
  if(error){toast('Could not add bill: '+error.message);return}
  bills.unshift(data);bills.sort((a,b)=>b.period.localeCompare(a.period));renderBilling();toast('Bill added');
@@ -825,10 +865,13 @@ async function addBill(){
 async function recordPayment(id){
  const b=bills.find(x=>x.id===id);if(!b)return;
  const left=Math.max(0,(+b.amount||0)-(+b.paid_amount||0));
- const amt=prompt('Amount received (₹)',left);if(amt===null)return;const n=+amt;if(!(n>0)){toast('Enter an amount above zero');return}
- const on=prompt('Date received (YYYY-MM-DD)',iso(new Date()));if(on===null)return;
- const method=prompt('Payment method (Bank transfer, UPI, Cash, Card…)',b.method||'Bank transfer');if(method===null)return;
- const ref=prompt('Reference / transaction ID (optional)',b.reference||'')??'';
+ const v=await dialog({eyebrow:clientName(b.client_id)+' · '+monthName(monthKey(b.period)),title:'Record payment',text:'Still owed: '+inr(left),fields:[
+  {name:'amount',label:'Amount received (₹)',type:'number',value:left,required:true},
+  {name:'on',label:'Date received',type:'date',value:iso(new Date()),required:true},
+  {name:'method',label:'Payment method',type:'select',options:['Bank transfer','UPI','Cash','Card','Cheque','Other'],value:b.method||'Bank transfer'},
+  {name:'ref',label:'Reference / transaction ID',value:b.reference||'',placeholder:'Optional'}],
+  ok:'Record payment',validate:x=>+x.amount>0?'':'Enter an amount above zero'});
+ if(!v)return;const n=+v.amount,on=v.on,method=v.method,ref=v.ref;
  const total=(+b.paid_amount||0)+n;
  const upd={paid_amount:total,paid_on:on||iso(new Date()),method:method.trim(),reference:ref.trim(),status:total>=(+b.amount||0)?'paid':'partial'};
  const {data,error}=await sb.from('client_invoices').update(upd).eq('id',id).select().single();
@@ -836,13 +879,13 @@ async function recordPayment(id){
  Object.assign(b,data);renderBilling();toast(upd.status==='paid'?'Marked as paid':'Part payment recorded');
 }
 async function cancelBill(id){
- if(!confirm('Cancel this bill? It stays in the history but no longer counts as owed.'))return;
+ if(!await confirmBox('It stays in the history but no longer counts as owed.',{title:'Cancel this bill?',ok:'Cancel bill',cancel:'Keep it',danger:true}))return;
  const {data,error}=await sb.from('client_invoices').update({status:'cancelled'}).eq('id',id).select().single();
  if(error){toast('Could not cancel: '+error.message);return}
  Object.assign(bills.find(x=>x.id===id),data);renderBilling();toast('Bill cancelled');
 }
 async function deleteBill(id){
- if(!confirm('Delete this bill permanently? This cannot be undone. Use Cancel instead to keep a record.'))return;
+ if(!await confirmBox('This cannot be undone. Use Cancel bill instead if you want to keep a record.',{title:'Delete this bill permanently?',ok:'Delete',cancel:'Keep it',danger:true}))return;
  const {error}=await sb.from('client_invoices').delete().eq('id',id);
  if(error){toast('Could not delete: '+error.message);return}
  bills=bills.filter(x=>x.id!==id);renderBilling();toast('Bill deleted');
@@ -851,7 +894,7 @@ async function generateBills(){
  const mk=monthKey(iso(new Date()));
  const todo=db.clients.filter(c=>c.type!=='In-house').map(c=>acct(c.id)).filter(a=>accounts[a.client_id]&&a.status==='live'&&+a.monthly_fee>0&&!bills.some(b=>b.client_id===a.client_id&&monthKey(b.period)===mk&&b.status!=='cancelled'));
  if(!todo.length){toast('Every live client with a monthly fee already has a bill for '+monthName(mk));return}
- if(!confirm(`Create ${monthName(mk)} bills for ${todo.length} live client${todo.length===1?'':'s'}?\n\n`+todo.map(a=>clientName(a.client_id)+': '+inr(a.monthly_fee)).join('\n')))return;
+ if(!await confirmBox(todo.map(a=>clientName(a.client_id)+': '+inr(a.monthly_fee)).join('\n'),{title:`Create ${monthName(mk)} bills for ${todo.length} live client${todo.length===1?'':'s'}?`,ok:'Create bills'}))return;
  const {data,error}=await sb.from('client_invoices').insert(todo.map(a=>({client_id:a.client_id,period:mk+'-01',amount:a.monthly_fee,due_date:billDueFor(mk,a.billing_day)}))).select();
  if(error){toast('Could not create bills: '+error.message);return}
  bills=[...data,...bills].sort((a,b)=>b.period.localeCompare(a.period));renderBilling();toast(data.length+' bill'+(data.length===1?'':'s')+' created');
@@ -923,7 +966,7 @@ async function resendInvite(i,btn){
 }
 async function cancelInvite(i){
  const v=pendingRows[i];if(!v)return;
- if(!confirm('Cancel the invite for '+v.email+'? They will not be able to get in.'))return;
+ if(!await confirmBox(v.email+' will not be able to get in.',{title:'Cancel this invite?',ok:'Cancel invite',cancel:'Keep it',danger:true}))return;
  const {error}=v.sent?await sb.from('profiles').update({role:'disabled'}).eq('id',v.id):await sb.from('invites').delete().eq('email',v.email);
  toast(error?'Could not cancel: '+error.message:'Invite cancelled');loadAdmin();
 }
@@ -980,4 +1023,36 @@ function addPasswordToggles(){
 }
 addPasswordToggles();
 boot();
+
+// ---- Themed dialogs (replace browser prompt/confirm) ----
+const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let dlgOpen=null;
+function dialog({title='',eyebrow='',text='',fields=[],ok='Save',cancel='Cancel',danger=false,wide=false,validate=null}={}){
+ if(dlgOpen)dlgOpen(null);
+ return new Promise(resolve=>{
+  const shade=document.createElement('div');shade.className='dlgshade';
+  const fh=f=>{const id='dlg_'+f.name,req=f.required?' required':'',ph=f.placeholder?` placeholder="${escH(f.placeholder)}"`:'';let input;
+   if(f.type==='select')input=`<select id="${id}" name="${f.name}">${(f.options||[]).map(o=>{const v=typeof o==='object'?o.value:o,l=typeof o==='object'?o.label:o;return `<option value="${escH(v)}"${String(v)===String(f.value??'')?' selected':''}>${escH(l)}</option>`}).join('')}</select>`;
+   else if(f.type==='textarea')input=`<textarea id="${id}" name="${f.name}"${ph}${req}>${escH(f.value)}</textarea>`;
+   else input=`<input id="${id}" name="${f.name}" type="${f.type||'text'}" value="${escH(f.value)}"${ph}${req}${f.type==='number'?' step="any" min="0" inputmode="decimal"':''}>`;
+   return `<div class="field${f.full?' full':''}"><label for="${id}">${escH(f.label)}${f.required?' <span style="color:var(--ember)">*</span>':''}</label>${input}${f.hint?`<small class="hint">${escH(f.hint)}</small>`:''}</div>`};
+  shade.innerHTML=`<form class="dlg${fields.length?'':' noform'}${wide?' wide':''}" role="dialog" aria-modal="true" novalidate><div class="dlghead">${eyebrow?`<div class="eyebrow">${escH(eyebrow)}</div>`:''}<h2>${escH(title)}</h2>${text?`<p class="dlgtext">${escH(text)}</p>`:''}</div><div class="dlgbody"><div class="fieldgrid">${fields.map(fh).join('')}</div></div><p class="dlgerr"></p><div class="dlgfoot">${cancel?`<button type="button" class="btn" data-x>${escH(cancel)}</button>`:''}<button type="submit" class="btn ${danger?'danger':'primary'}">${escH(ok)}</button></div></form>`;
+  const form=shade.querySelector('form'),err=shade.querySelector('.dlgerr'),prev=document.activeElement;
+  const close=val=>{document.removeEventListener('keydown',onKey,true);dlgOpen=null;shade.classList.remove('show');setTimeout(()=>shade.remove(),150);try{prev&&prev.focus&&prev.focus()}catch(e){}resolve(val)};
+  const onKey=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close(null)}};
+  dlgOpen=close;
+  shade.addEventListener('mousedown',e=>{if(e.target===shade)close(null)});
+  shade.querySelector('[data-x]')?.addEventListener('click',()=>close(null));
+  form.addEventListener('submit',e=>{e.preventDefault();const vals={};let miss=null;
+   form.querySelectorAll('.field').forEach(x=>x.classList.remove('bad'));
+   fields.forEach(f=>{const el=form.elements[f.name];let v=el.value;if(f.type!=='textarea'&&typeof v==='string')v=v.trim();vals[f.name]=v;if(f.required&&!v&&!miss){miss=f;el.closest('.field').classList.add('bad')}});
+   if(miss){err.textContent=miss.label+' is required';form.elements[miss.name].focus();return}
+   const problem=validate?validate(vals):'';if(problem){err.textContent=problem;return}
+   close(fields.length?vals:true)});
+  document.addEventListener('keydown',onKey,true);
+  document.body.appendChild(shade);requestAnimationFrame(()=>shade.classList.add('show'));setTimeout(()=>shade.classList.add('show'),20);
+  setTimeout(()=>{const first=form.querySelector('input,select,textarea');(first||form.querySelector('button[type=submit]')).focus();if(first&&first.select&&first.type!=='date')first.select?.()},30);
+ });
+}
+async function confirmBox(text,{title='Are you sure?',ok='Confirm',cancel='Cancel',danger=false,eyebrow=''}={}){return !!(await dialog({title,text,ok,cancel,danger,eyebrow}))}
 </script></body></html>
