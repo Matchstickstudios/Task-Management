@@ -45,6 +45,68 @@ body.locked .shell{visibility:hidden}
 @media(max-width:900px){.invitegrid{grid-template-columns:1fr}}
 .rolebadge.disabled{background:#f0efec;color:#625e57}
 .content input:disabled,.content select:disabled{background:#faf9f7;color:var(--ink);opacity:1;cursor:not-allowed}
+
+#selectedDayTasks .task,#upcoming .task{grid-template-columns:58px minmax(0,1fr) auto}
+/* Password show/hide */
+.pwwrap{position:relative}
+.gatecard .pwwrap input{padding-right:64px}
+.pwtoggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:650;padding:6px 8px;border-radius:6px;cursor:pointer}
+.pwtoggle:hover{background:var(--bluebg)}
+/* Menu button and drawer (hidden on desktop) */
+.menubtn{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;width:38px;height:38px;font-size:18px;line-height:1;cursor:pointer;flex:none}
+.navshade{display:none}
+.sidesignout{display:none}
+.crumbwrap{display:flex;align-items:center;gap:10px;min-width:0}
+.crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:270px;max-width:85vw;padding:20px 14px 70px;z-index:40;transform:translateX(-102%);transition:transform .22s ease;overflow-y:auto;box-shadow:0 10px 40px #201e1b33}
+ body.nav-open .side{transform:none}
+ .brand{padding:0 10px 18px}
+ .brandtext,.navlabel,.nav button span:not(.dot){display:revert}
+ .nav button{justify-content:flex-start;padding:12px 10px}
+ .sidefoot{display:none}
+ .navshade{position:fixed;inset:0;background:#201e1b55;z-index:35}
+ body.nav-open .navshade{display:block}
+ body.nav-open{overflow:hidden}
+ .menubtn{display:grid;place-items:center}
+ .sidesignout:not([hidden]){display:block;width:100%;margin-top:16px}
+}
+@media(max-width:640px){
+ .top{height:56px;padding:0 12px;gap:8px}
+ .crumbpre,#rolePill,#signOutBtn{display:none!important}
+ .crumb{font-size:14px;color:var(--ink)}
+ .topright{gap:6px}
+ .top .btn.primary{padding:9px 11px}
+ .top .btn.primary .lbl{display:none}
+ .content{padding:18px 12px 60px}
+ .heading{margin-bottom:16px}
+ .heading h1{font-size:24px}
+ .actions .btn{flex:1 1 auto;text-align:center}
+ .panel{padding:14px}
+ .panelhead{flex-wrap:wrap}
+ .stats{gap:8px}
+ /* 16px stops phones zooming in when a field is tapped */
+ input,select,textarea{font-size:16px!important}
+ .client-color{height:34px}
+ /* Calendar: coloured bars in each day, details in the list below */
+ .calendar{gap:3px}
+ .dow{font-size:10px}
+ .day{min-height:58px;padding:4px 3px}
+ .daynum{font-size:11px}
+ .event{font-size:0!important;height:5px;padding:0;margin-top:3px;border-left-width:0!important;border-radius:3px}
+ .calendarhead{flex-wrap:wrap}
+ /* Tables scroll sideways inside their panel */
+ .tablewrap{margin:0 -14px;padding:0 14px;-webkit-overflow-scrolling:touch}
+ th,td{white-space:nowrap}
+ td input,td select{min-width:120px}
+ td input[type=number]{min-width:70px}
+ .invitegrid{grid-template-columns:1fr}
+ .formrow{flex-wrap:wrap}
+ .rowactions .btn{padding:8px 10px}
+ .gate{padding:14px;align-items:start;padding-top:8vh}
+ .gatecard{padding:22px}
+}
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
 <button data-view="clients"><i class="dot"></i><span>Client management</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
@@ -58,8 +120,8 @@ body.locked .shell{visibility:hidden}
 <button data-view="reports"><i class="dot"></i><span>Reports & delivery</span></button>
 <button data-view="settings"><i class="dot"></i><span>Links & settings</span></button>
 <div class="navlabel admin-only">Admin</div>
-<button data-view="users" class="admin-only"><i class="dot"></i><span>Admin dashboard</span></button></nav><div class="sidefoot">MATCHSTICK STUDIOS · INTERNAL</div></aside>
-<main class="main"><header class="top"><div class="crumb">Workspace / <b id="crumb">Overview</b></div><div class="topright"><button class="btn primary" onclick="addWorkTask('General')">＋ Assign task</button><span class="pill" id="rolePill">LOCAL WORKSPACE</span><button class="avatar" id="avatar" onclick="showView('profile')" title="My profile">MS</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden>Sign out</button></div></header><div class="content">
+<button data-view="users" class="admin-only"><i class="dot"></i><span>Admin dashboard</span></button></nav><button class="btn sidesignout" id="sideSignOut" onclick="signOut()" hidden>Sign out</button><div class="sidefoot">MATCHSTICK STUDIOS · INTERNAL</div></aside><div class="navshade" onclick="toggleNav(false)"></div>
+<main class="main"><header class="top"><div class="crumbwrap"><button class="menubtn" id="menuBtn" onclick="toggleNav()" aria-label="Open menu" aria-expanded="false">☰</button><div class="crumb"><span class="crumbpre">Workspace / </span><b id="crumb">Overview</b></div></div><div class="topright"><button class="btn primary" onclick="addWorkTask('General')" aria-label="Assign task">＋<span class="lbl"> Assign task</span></button><span class="pill" id="rolePill">LOCAL WORKSPACE</span><button class="avatar" id="avatar" onclick="showView('profile')" title="My profile">MS</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden>Sign out</button></div></header><div class="content">
 <section class="section active" id="overview"><div class="heading"><div><div class="eyebrow">Production control centre</div><h1>Social content overview</h1><p class="sub">One view of monthly commitments, production progress and what needs to happen today.</p></div><div class="actions"><button class="btn" onclick="exportData()">Export data</button><button class="btn primary" onclick="showView('tasks')">Open today's tasks →</button></div></div>
 <div class="stats"><div class="stat"><label>Monthly content commitment</label><strong id="totalPosts">74</strong><small id="accountCount">Across 7 accounts</small></div><div class="stat"><label>Assets approved</label><strong id="approvedCount">0</strong><small>Ready for scheduling</small></div><div class="stat"><label>In production</label><strong id="productionCount">0</strong><small>Brief, copy or creative stage</small></div><div class="stat"><label>Published this month</label><strong id="publishedCount">0</strong><small>Logged as published</small></div></div>
 <div class="layout"><div><div class="panel"><div class="panelhead"><div><h2>Account commitments</h2><small>Monthly post volume by brand</small></div><button class="btn" onclick="showView('clients')">Manage accounts</button></div><div class="clientlist" id="overviewClients"></div></div><div class="panel"><div class="panelhead"><div><h2>Production pipeline</h2><small>Current status of all content items</small></div><button class="btn" onclick="showView('workflow')">View pipeline</button></div><div class="workflow" id="pipelineStats"></div></div></div>
@@ -230,7 +292,9 @@ ensureDB();
 let view='overview';let month=new Date();month.setDate(1);let selectedDate=iso(new Date());
 function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.clients){if(!Array.isArray(x.workTasks))x.workTasks=[];return x}}catch(e){}return {clients:baseClients,items:[],settings:{},checks:{}}}
 function save(){if(!CLOUD){localStorage.setItem(KEY,JSON.stringify(db));renderAll();return}if(!canEdit()){toast('View-only access. Your change was not saved.');pullWorkspace().catch(()=>{});return}renderAll();saving=saving.then(pushWorkspace)};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function parseDate(s){return s?new Date(s+'T12:00:00'):null}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
-function showView(v){if(v==='users'){if(!isAdmin())return;loadAdmin()}else if(!canView(v)){toast('You do not have access to that page');return}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Admin dashboard',profile:'My profile'})[v];renderAll()}
+function toggleNav(open){const on=open??!document.body.classList.contains('nav-open');document.body.classList.toggle('nav-open',on);document.getElementById('menuBtn').setAttribute('aria-expanded',on)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)});
+function showView(v){toggleNav(false);if(v==='users'){if(!isAdmin())return;loadAdmin()}else if(!canView(v)){toast('You do not have access to that page');return}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Admin dashboard',profile:'My profile'})[v];renderAll()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function totalTarget(){return db.clients.reduce((a,c)=>a+(+c.target||0),0)}function makeTasks(date){let d=date||iso(new Date()),out=[];db.items.forEach(it=>{let due=it.dueDate===d,pub=it.publishDate===d,over=it.dueDate&&it.dueDate<d&&!['Published','Approved / ready','Scheduled'].includes(it.status);if(due||pub||over){let prefix=over?'Overdue':pub?'Publish today':'Due today';let text=over?'Move '+it.title+' forward — due '+it.dueDate:pub?'Publish / verify '+it.title:'Work on '+it.title+' · '+it.status;out.push({id:it.id+'_'+(over?'over':pub?'pub':'due'),itemId:it.id,text,client:clientName(it.clientId),time:pub?'18:00':it.status==='Brief pending'?'09:00':it.status==='Client approval'?'16:00':'11:00',kind:pub?'Publish':over?'Overdue':'Production'})}});return out.sort((a,b)=>a.time.localeCompare(b.time))}
 function checked(id){return !!db.checks[id]}function toggleTask(id){if(!requireEdit('tasks')){renderAll();return}db.checks[id]=!db.checks[id];save()}
@@ -483,7 +547,7 @@ function renderProfile(){
  document.getElementById('profileAccess').textContent=accessSummary(me.role,me.overrides);
  document.getElementById('rolePill').textContent=ROLE_LABEL[me.role].toUpperCase();
  const av=document.getElementById('avatar');av.textContent=initials(me.full_name||me.email);av.title=(me.full_name||me.email)+' · My profile';
- document.getElementById('signOutBtn').hidden=false;
+ document.getElementById('signOutBtn').hidden=false;document.getElementById('sideSignOut').hidden=false;
 }
 async function saveProfile(){
  if(!me)return;const full_name=document.getElementById('profileName').value.trim();
@@ -604,5 +668,15 @@ async function boot(){
  hideGate();renderProfile();subscribeWorkspace();if(isAdmin())loadAdmin();
 }
 if(CLOUD)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;showGate('signin')}});
+function addPasswordToggles(){
+ document.querySelectorAll('input[type=password]').forEach(inp=>{
+  if(inp.parentElement.classList.contains('pwwrap'))return;
+  const wrap=document.createElement('div');wrap.className='pwwrap';inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  const b=document.createElement('button');b.type='button';b.className='pwtoggle';b.textContent='Show';b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{const show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password');b.setAttribute('aria-pressed',show);inp.focus()};
+  wrap.appendChild(b);
+ });
+}
+addPasswordToggles();
 boot();
 </script></body></html>
