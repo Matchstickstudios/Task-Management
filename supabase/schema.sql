@@ -228,3 +228,59 @@ grant select, update on public.role_permissions to authenticated;
 do $$ begin
   alter publication supabase_realtime add table public.workspace;
 exception when duplicate_object then null; end $$;
+
+-- ── Clients: onboarding, contracts and billing (admins only) ─────────────
+-- Kept out of the shared workspace on purpose: editors and viewers can read
+-- the workspace, but only admins can read or change anything below.
+create table if not exists public.client_accounts (
+  client_id          text primary key,          -- same id as the workspace client
+  status             text not null default 'onboarding'
+                     check (status in ('lead', 'onboarding', 'live', 'paused', 'ended')),
+  onboarded_on       date,
+  contact_name       text not null default '',
+  contact_email      text not null default '',
+  contact_phone      text not null default '',
+  monthly_fee        numeric(12, 2) not null default 0 check (monthly_fee >= 0),
+  billing_day        int not null default 5 check (billing_day between 1 and 28),
+  contract_signed    boolean not null default false,
+  contract_signed_on date,
+  contract_end       date,
+  contract_url       text not null default '',
+  notes              text not null default '',
+  updated_at         timestamptz not null default now()
+);
+
+create table if not exists public.client_invoices (
+  id          uuid primary key default gen_random_uuid(),
+  client_id   text not null references public.client_accounts (client_id) on delete cascade,
+  period      date not null,                    -- first day of the billed month
+  amount      numeric(12, 2) not null check (amount >= 0),
+  due_date    date,
+  status      text not null default 'pending'
+              check (status in ('pending', 'partial', 'paid', 'cancelled')),
+  paid_amount numeric(12, 2) not null default 0 check (paid_amount >= 0),
+  paid_on     date,
+  method      text not null default '',
+  reference   text not null default '',
+  notes       text not null default '',
+  created_at  timestamptz not null default now()
+);
+create index if not exists client_invoices_client_period on public.client_invoices (client_id, period);
+
+alter table public.client_accounts enable row level security;
+alter table public.client_invoices enable row level security;
+
+drop policy if exists "client_accounts: admin only" on public.client_accounts;
+create policy "client_accounts: admin only" on public.client_accounts
+  for all to authenticated
+  using (public.my_role() = 'admin')
+  with check (public.my_role() = 'admin');
+
+drop policy if exists "client_invoices: admin only" on public.client_invoices;
+create policy "client_invoices: admin only" on public.client_invoices
+  for all to authenticated
+  using (public.my_role() = 'admin')
+  with check (public.my_role() = 'admin');
+
+grant select, insert, update, delete on public.client_accounts to authenticated;
+grant select, insert, update, delete on public.client_invoices to authenticated;

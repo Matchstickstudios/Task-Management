@@ -73,6 +73,30 @@ body.locked .shell{visibility:hidden}
 @media(max-width:1100px){.stats.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.statusgrid{grid-template-columns:1fr}}
 @media(max-width:640px){.stats.six{grid-template-columns:repeat(2,minmax(0,1fr))}.stfilters{width:100%}.stfilters select{flex:1}.strow{grid-template-columns:1fr}.stnums{justify-content:flex-start}}
+/* Clients & billing */
+.cltable tr.pick{cursor:pointer}
+.cltable tr.pick:hover td{background:#faf9f7}
+.cltable tr.sel td{background:var(--soft)}
+.chip{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:650;background:#f0efec;color:#625e57;white-space:nowrap}
+.chip.live,.chip.paid{background:var(--greenbg);color:var(--green)}
+.chip.onboarding,.chip.partial{background:var(--bluebg);color:var(--blue)}
+.chip.lead,.chip.pending{background:var(--amberbg);color:var(--amber)}
+.chip.overdue{background:var(--soft);color:var(--ember)}
+.chip.paused,.chip.ended,.chip.cancelled,.chip.inhouse{background:#f0efec;color:#625e57}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.money.due{color:var(--ember);font-weight:650}
+.clform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.clform .full{grid-column:1/-1}
+.clform .span2{grid-column:span 2}
+.clform textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:6px;padding:9px;font:inherit;font-size:12px;resize:vertical}
+.checkline{display:flex;align-items:center;gap:8px;font-size:12px;padding-top:20px}
+.checkline input{width:auto!important}
+.billadd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;margin:12px 0}
+.billadd .btn{height:38px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+.sectionhead h3{margin:0;font-size:14px}
+@media(max-width:900px){.clform{grid-template-columns:1fr 1fr}.billadd{grid-template-columns:1fr 1fr}.billadd .btn{grid-column:1/-1}}
+@media(max-width:640px){.clform{grid-template-columns:1fr}.clform .span2{grid-column:auto}.checkline{padding-top:0}}
 /* Password show/hide */
 .pwwrap{position:relative}
 .gatecard .pwwrap input{padding-right:64px}
@@ -134,7 +158,7 @@ body.locked .shell{visibility:hidden}
  .gatecard{padding:22px}
 }
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="status"><i class="dot"></i><span>Status board</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
-<button data-view="clients"><i class="dot"></i><span>Client management</span></button>
+<button data-view="clients"><i class="dot"></i><span>Account setup</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
 <button data-view="approved"><i class="dot"></i><span>Approved content</span></button>
 <button data-view="workflow"><i class="dot"></i><span>Production pipeline</span></button>
@@ -146,6 +170,7 @@ body.locked .shell{visibility:hidden}
 <button data-view="reports"><i class="dot"></i><span>Reports & delivery</span></button>
 <button data-view="settings"><i class="dot"></i><span>Links & settings</span></button>
 <div class="navlabel admin-only">Admin</div>
+<button data-view="billing" class="admin-only"><i class="dot"></i><span>Clients</span></button>
 <button data-view="users" class="admin-only"><i class="dot"></i><span>Admin dashboard</span></button></nav><button class="btn sidesignout" id="sideSignOut" onclick="signOut()" hidden>Sign out</button><div class="sidefoot">MATCHSTICK STUDIOS · INTERNAL</div></aside><div class="navshade" onclick="toggleNav(false)"></div>
 <main class="main"><header class="top"><div class="crumbwrap"><button class="menubtn" id="menuBtn" onclick="toggleNav()" aria-label="Open menu" aria-expanded="false">☰</button><div class="crumb"><span class="crumbpre">Workspace / </span><b id="crumb">Overview</b></div></div><div class="topright"><button class="btn primary" onclick="addWorkTask('General')" aria-label="Assign task">＋<span class="lbl"> Assign task</span></button><span class="pill" id="rolePill">LOCAL WORKSPACE</span><button class="avatar" id="avatar" onclick="showView('profile')" title="My profile">MS</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden>Sign out</button></div></header><div class="content">
 <section class="section active" id="overview"><div class="heading"><div><div class="eyebrow">Production control centre</div><h1>Social content overview</h1><p class="sub">One view of monthly commitments, production progress and what needs to happen today.</p></div><div class="actions"><button class="btn" onclick="exportData()">Export data</button><button class="btn" onclick="showView('status')">Status board</button><button class="btn primary" onclick="showView('tasks')">Open today's tasks →</button></div></div>
@@ -165,7 +190,7 @@ body.locked .shell{visibility:hidden}
 </div><div class="formrow"><button class="btn primary" onclick="scheduleBatch()">Generate production schedule</button><span class="note" id="batchHint">Design → revision → approval → post.</span></div></div>
 <div class="panel"><div class="calendarhead"><div><h2 id="monthTitle">Month</h2><small class="sub">A post appears here when a publish date is assigned.</small></div><div class="monthnav"><button onclick="shiftMonth(-1)">←</button><button onclick="shiftMonth(1)">→</button></div></div><div class="calendar" id="calendarGrid"></div><div class="daytasks" id="selectedDayTasks"></div></div></section>
 <section class="section" id="tasks"><div class="heading"><div><div class="eyebrow">Daily execution</div><h1>Daily task queue</h1><p class="sub">Tasks are generated from content status and publishing dates. Tick them off as work moves forward.</p></div><div class="actions"><button class="btn" onclick="generateTasks(true)">Refresh today's tasks</button></div></div><div class="panel"><div class="panelhead"><div><h2 id="queueTitle">Today's tasks</h2><small>Tasks are grouped by production responsibility.</small></div><input type="date" id="taskDate" style="border:1px solid var(--line);border-radius:6px;padding:7px;font-size:11px"></div><div id="taskQueue"></div></div></section>
-<section class="section" id="clients"><div class="heading"><div><div class="eyebrow">Account setup</div><h1>Client accounts</h1><p class="sub">Monthly deliverables, Instagram handles and approved asset folders.</p></div><button class="btn primary" onclick="addClient()">+ Add account</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Account</th><th>Type</th><th>Monthly posts</th><th>Static</th><th>Reels</th><th>Carousel</th><th>Blogs / cycle</th><th>Calendar colour</th><th>Instagram</th><th>Approved Drive</th></tr></thead><tbody id="clientTable"></tbody></table></div><p class="note" style="margin-top:12px">Edit quantities and paste links directly into the fields. The five in-house accounts currently have 11 monthly posts; format split is intentionally left blank. Set each account’s calendar colour here. Social Handles and Approved Content read these same saved account links.</p></div></section>
+<section class="section" id="clients"><div class="heading"><div><div class="eyebrow">Content setup</div><h1>Account setup</h1><p class="sub">Monthly deliverables, calendar colours, Instagram handles and approved asset folders. Contracts and billing are under Admin → Clients.</p></div><button class="btn primary" onclick="addClient()">+ Add account</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Account</th><th>Type</th><th>Monthly posts</th><th>Static</th><th>Reels</th><th>Carousel</th><th>Blogs / cycle</th><th>Calendar colour</th><th>Instagram</th><th>Approved Drive</th></tr></thead><tbody id="clientTable"></tbody></table></div><p class="note" style="margin-top:12px">Edit quantities and paste links directly into the fields. The five in-house accounts currently have 11 monthly posts; format split is intentionally left blank. Set each account’s calendar colour here. Social Handles and Approved Content read these same saved account links.</p></div></section>
 <section class="section" id="workflow"><div class="heading"><div><div class="eyebrow">Production operations</div><h1>Production pipeline</h1><p class="sub">Every post moves through the same controlled sequence, from brief to live.</p></div><button class="btn primary" onclick="addContentPrompt()">+ Create content item</button></div><div class="panel"><div class="workflow" id="pipelineLarge"></div></div><div class="panel"><div class="panelhead"><div><h2>All content items</h2><small>Update status, owner, due date and publishing date.</small></div><select id="filterClient" onchange="renderContentTable()"><option value="all">All accounts</option></select></div><div class="tablewrap"><table><thead><tr><th>Content</th><th>Account</th><th>Format</th><th>Owner</th><th>Status</th><th>Design</th><th>Revision</th><th>Approval</th><th>Publish date</th><th>Asset / link</th></tr></thead><tbody id="contentTable"></tbody></table></div></div></section>
 
 <section class="section" id="handles">
@@ -221,6 +246,37 @@ body.locked .shell{visibility:hidden}
   <div class="panel" id="stDeliveredPanel"><div class="panelhead"><div><h2>Delivered this month</h2><div class="stq">Published content and completed tasks</div></div><span class="tag green" id="stDeliveredCount"></span></div><div class="stlist" id="stDelivered"></div></div>
  </div>
 </section>
+<section class="section" id="billing">
+ <div class="heading"><div><div class="eyebrow">Admin</div><h1>Clients</h1><p class="sub">Onboarding, contracts, monthly fees and the full billing history for every client. Only admins can see this page.</p></div><div class="actions"><select id="clFilter" class="btn" aria-label="Filter clients" onchange="renderBilling()"><option value="active">Live & onboarding</option><option value="all">All clients</option><option value="lead">Leads</option><option value="paused">Paused</option><option value="ended">Ended</option><option value="inhouse">In-house brands</option></select><button class="btn" onclick="generateBills()">Create this month's bills</button><button class="btn primary" onclick="openClient(null)">+ Add client</button></div></div>
+ <div class="stats six" id="clTiles"></div>
+ <div class="panel"><div class="panelhead"><div><h2>All clients</h2><small>Click a client to see details and billing history</small></div></div><div class="tablewrap"><table class="cltable"><thead><tr><th>Client</th><th>Status</th><th>Contract</th><th>Monthly fee</th><th>This month</th><th>Outstanding</th><th>Onboarded</th></tr></thead><tbody id="clTable"></tbody></table></div></div>
+ <div class="panel" id="clEditor" hidden>
+  <div class="panelhead"><div><h2 id="clTitle">Add client</h2><small id="clSub">Creates the client for the calendar too</small></div><div class="rowactions"><button class="btn" onclick="closeClient()">Close</button></div></div>
+  <div class="clform">
+   <div class="field span2"><label for="clName">Client / brand name</label><input id="clName" placeholder="e.g. GreenTree Reality"></div>
+   <div class="field"><label for="clType">Type</label><select id="clType"><option>Client</option><option>In-house</option></select></div>
+   <div class="field"><label for="clStatus">Status</label><select id="clStatus"><option value="lead">Lead</option><option value="onboarding">Onboarding</option><option value="live">Live</option><option value="paused">Paused</option><option value="ended">Ended</option></select></div>
+   <div class="field"><label for="clOnboarded">Onboarded on</label><input id="clOnboarded" type="date"></div>
+   <div class="field"><label for="clTarget">Posts per month</label><input id="clTarget" type="number" min="0"></div>
+   <div class="field"><label for="clContact">Contact person</label><input id="clContact" autocomplete="off"></div>
+   <div class="field"><label for="clEmail">Contact email</label><input id="clEmail" type="email" autocomplete="off"></div>
+   <div class="field"><label for="clPhone">Contact phone</label><input id="clPhone" type="tel" autocomplete="off"></div>
+   <div class="field"><label for="clFee">Monthly fee (₹)</label><input id="clFee" type="number" min="0" step="1"></div>
+   <div class="field"><label for="clBillDay">Bill due on day</label><input id="clBillDay" type="number" min="1" max="28" value="5"></div>
+   <div class="field"><label class="checkline"><input id="clSigned" type="checkbox"> Contract signed</label></div>
+   <div class="field"><label for="clSignedOn">Signed on</label><input id="clSignedOn" type="date"></div>
+   <div class="field"><label for="clEnd">Contract ends</label><input id="clEnd" type="date"></div>
+   <div class="field"><label for="clContract">Contract link</label><input id="clContract" placeholder="Drive / PDF link"></div>
+   <div class="field full"><label for="clNotes">Notes</label><textarea id="clNotes" placeholder="Scope, payment terms, anything to remember"></textarea></div>
+  </div>
+  <div class="formrow"><button class="btn primary" id="clSave" onclick="saveClient()">Save client</button><span class="gatemsg" id="clMsg"></span></div>
+  <div id="clBilling" hidden>
+   <div class="sectionhead"><h3>Billing history</h3><span class="note" id="clBillSummary"></span></div>
+   <div class="billadd"><div class="field"><label for="billMonth">Month</label><input id="billMonth" type="month"></div><div class="field"><label for="billAmount">Amount (₹)</label><input id="billAmount" type="number" min="0" step="1"></div><div class="field"><label for="billDue">Due date</label><input id="billDue" type="date"></div><div class="field"><label for="billNote">Note</label><input id="billNote" placeholder="Optional"></div><button class="btn primary" onclick="addBill()">Add bill</button></div>
+   <div class="tablewrap"><table class="cltable"><thead><tr><th>Month</th><th>Amount</th><th>Due</th><th>Status</th><th>Paid</th><th>Method / ref</th><th></th></tr></thead><tbody id="billTable"></tbody></table></div>
+  </div>
+ </div>
+</section>
 <section class="section" id="users">
  <div class="heading"><div><div class="eyebrow">Admin</div><h1>Admin dashboard</h1><p class="sub">Invite people, manage their accounts and decide what each role and each person can see and edit.</p></div><div class="actions"><button class="btn" onclick="loadAdmin()">Refresh</button></div></div>
  <div class="stats"><div class="stat"><label>Active members</label><strong id="userCount">0</strong><small>Can sign in</small></div><div class="stat"><label>Invites pending</label><strong id="pendingCount">0</strong><small>Not joined yet</small></div><div class="stat"><label>Admins</label><strong id="adminCount">0</strong><small>Full control</small></div><div class="stat"><label>No access</label><strong id="disabledCount">0</strong><small>Removed accounts</small></div></div>
@@ -266,7 +322,7 @@ const FEATURES=[
  {key:'status',label:'Status board',def:'view'},
  {key:'calendar',label:'Content calendar',data:'items'},
  {key:'tasks',label:'Daily task queue',data:'checks'},
- {key:'clients',label:'Client management',data:'clients'},
+ {key:'clients',label:'Account setup',data:'clients'},
  {key:'handles',label:'Social handles'},
  {key:'approved',label:'Approved content'},
  {key:'workflow',label:'Production pipeline',data:'items'},
@@ -290,7 +346,7 @@ function levelFor(f,role,overrides){
 function level(f){
  if(!CLOUD)return 'edit';if(!me)return 'none';
  if(f==='overview'||f==='profile')return 'view';
- if(f==='users')return isAdmin()?'edit':'none';
+ if(f==='users'||f==='billing')return isAdmin()?'edit':'none';
  return levelFor(f,me.role,me.overrides);
 }
 function canView(f){return level(f)!=='none'}
@@ -334,7 +390,7 @@ function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.clients)
 function save(){if(!CLOUD){localStorage.setItem(KEY,JSON.stringify(db));renderAll();return}if(!canEdit()){toast('View-only access. Your change was not saved.');pullWorkspace().catch(()=>{});return}renderAll();saving=saving.then(pushWorkspace)};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function parseDate(s){return s?new Date(s+'T12:00:00'):null}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function toggleNav(open){const on=open??!document.body.classList.contains('nav-open');document.body.classList.toggle('nav-open',on);document.getElementById('menuBtn').setAttribute('aria-expanded',on)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)});
-function showView(v){toggleNav(false);if(v==='users'){if(!isAdmin())return;loadAdmin()}else if(!canView(v)){toast('You do not have access to that page');return}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',status:'Status board',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Admin dashboard',profile:'My profile'})[v];renderAll()}
+function showView(v){toggleNav(false);if(v==='users'||v==='billing'){if(!isAdmin())return;if(v==='users')loadAdmin();else loadBilling()}else if(!canView(v)){toast('You do not have access to that page');return}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',status:'Status board',calendar:'Content calendar',tasks:'Daily task queue',clients:'Account setup',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Admin dashboard',billing:'Clients',profile:'My profile'})[v];renderAll()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function totalTarget(){return db.clients.reduce((a,c)=>a+(+c.target||0),0)}function makeTasks(date){let d=date||iso(new Date()),out=[];db.items.forEach(it=>{let due=it.dueDate===d,pub=it.publishDate===d,over=it.dueDate&&it.dueDate<d&&!['Published','Approved / ready','Scheduled'].includes(it.status);if(due||pub||over){let prefix=over?'Overdue':pub?'Publish today':'Due today';let text=over?'Move '+it.title+' forward — due '+it.dueDate:pub?'Publish / verify '+it.title:'Work on '+it.title+' · '+it.status;out.push({id:it.id+'_'+(over?'over':pub?'pub':'due'),itemId:it.id,text,client:clientName(it.clientId),time:pub?'18:00':it.status==='Brief pending'?'09:00':it.status==='Client approval'?'16:00':'11:00',kind:pub?'Publish':over?'Overdue':'Production'})}});return out.sort((a,b)=>a.time.localeCompare(b.time))}
 function checked(id){return !!db.checks[id]}function toggleTask(id){if(!requireEdit('tasks')){renderAll();return}db.checks[id]=!db.checks[id];save()}
@@ -573,7 +629,7 @@ function applyPermissions(){
  document.body.classList.toggle('is-admin',isAdmin());document.body.classList.toggle('readonly',!canEdit());
  document.querySelectorAll('.nav button[data-view]').forEach(b=>{if(b.dataset.view!=='users')b.hidden=!canView(b.dataset.view)});
  document.querySelectorAll('.section').forEach(sec=>{
-  if(sec.id==='users'||sec.id==='profile')return;
+  if(sec.id==='users'||sec.id==='profile'||sec.id==='billing')return;
   const ok=canEdit(sec.id==='overview'?'tasks':sec.id);
   sec.querySelectorAll('input,select,textarea').forEach(el=>{if(!VIEW_CONTROLS.includes(el.id))el.disabled=!ok});
   sec.querySelectorAll('button[onclick]').forEach(b=>{if(/^(add|scheduleBatch|saveSettings)/.test(b.getAttribute('onclick')))b.hidden=!ok});
@@ -672,6 +728,125 @@ async function saveProfile(){
  const {error}=await sb.from('profiles').update({full_name}).eq('id',me.id);
  if(error){toast('Could not save profile: '+error.message);return}
  me.full_name=full_name;renderProfile();toast('Profile saved');if(isAdmin())loadAdmin();
+}
+
+// ── Clients & billing (admin only; stored outside the shared workspace) ──
+let accounts={},bills=[],clEditing=null,billingLoaded=false;
+const CL_STATUS={lead:'Lead',onboarding:'Onboarding',live:'Live',paused:'Paused',ended:'Ended'};
+const BILL_STATUS={pending:'Pending',partial:'Part paid',paid:'Paid',cancelled:'Cancelled',overdue:'Overdue'};
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const monthKey=d=>(d||'').slice(0,7);
+const monthName=k=>k?new Date(k+'-01T12:00:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}):'—';
+function billState(b){if(b.status==='paid'||b.status==='cancelled')return b.status;return b.due_date&&b.due_date<iso(new Date())?'overdue':b.status}
+function billOwed(b){return b.status==='paid'||b.status==='cancelled'?0:Math.max(0,(+b.amount||0)-(+b.paid_amount||0))}
+// A bill made after this month's due day gets a week to be paid instead of starting overdue.
+function billDueFor(mk,day){const d=mk+'-'+String(day||5).padStart(2,'0'),t=iso(new Date());return d<t?dateShift(t,7):d}
+function acct(id){return accounts[id]||{client_id:id,status:'onboarding',monthly_fee:0,contract_signed:false,billing_day:5}}
+async function loadBilling(){
+ if(!isAdmin())return;
+ const [a,b]=await Promise.all([sb.from('client_accounts').select('*'),sb.from('client_invoices').select('*').order('period',{ascending:false})]);
+ const err=a.error||b.error;
+ if(err){document.getElementById('clTable').innerHTML=`<tr><td colspan="7" class="empty">Could not load client records: ${esc(err.message)}. If this is new, run the latest supabase/schema.sql in the Supabase SQL Editor.</td></tr>`;return}
+ accounts=Object.fromEntries(a.data.map(x=>[x.client_id,x]));bills=b.data;billingLoaded=true;renderBilling();
+}
+function renderBilling(){
+ if(!billingLoaded||!document.getElementById('clTable'))return;
+ const today=iso(new Date()),mk=monthKey(today),f=document.getElementById('clFilter').value;
+ const rows=db.clients.map(c=>({c,a:acct(c.id),inhouse:c.type==='In-house'})).filter(({a,inhouse})=>f==='all'||(f==='inhouse'?inhouse:!inhouse&&(f==='active'?['live','onboarding'].includes(a.status):a.status===f)));
+ const billed=db.clients.filter(c=>c.type!=='In-house').map(c=>({c,a:acct(c.id)}));
+ const live=billed.filter(x=>x.a.status==='live'),onb=billed.filter(x=>x.a.status==='onboarding');
+ const mrr=live.reduce((s,x)=>s+(+x.a.monthly_fee||0),0);
+ const collected=bills.filter(b=>monthKey(b.paid_on)===mk).reduce((s,b)=>s+(+b.paid_amount||0),0);
+ const owed=bills.reduce((s,b)=>s+billOwed(b),0),overdue=bills.filter(b=>billState(b)==='overdue');
+ const unsigned=[...live,...onb].filter(x=>!x.a.contract_signed).length;
+ document.getElementById('clTiles').innerHTML=[['Live clients',live.length,onb.length+' onboarding'],['Monthly recurring',inr(mrr),'From live clients'],['Billed this month',inr(bills.filter(b=>monthKey(b.period)===mk&&b.status!=='cancelled').reduce((s,b)=>s+(+b.amount||0),0)),monthName(mk)],['Collected this month',inr(collected),'Payments received'],['Outstanding',inr(owed),overdue.length+' overdue bill'+(overdue.length===1?'':'s'),overdue.length>0],['Contracts unsigned',unsigned,'Live or onboarding',unsigned>0]]
+  .map(([l,n,s2,al])=>`<div class="stat ${al?'jump alert':''}"><label>${l}</label><strong class="money">${n}</strong><small>${s2}</small></div>`).join('');
+ document.getElementById('clTable').innerHTML=rows.map(({c,a,inhouse})=>{
+  const mine=bills.filter(b=>b.client_id===c.id),cur=mine.find(b=>monthKey(b.period)===mk),due=mine.reduce((s,b)=>s+billOwed(b),0);
+  const st=inhouse?'<span class="chip inhouse">In-house</span>':`<span class="chip ${a.status}">${CL_STATUS[a.status]}</span>`;
+  const con=inhouse?'—':a.contract_signed?`<span class="chip paid">Signed${a.contract_signed_on?' '+esc(a.contract_signed_on):''}</span>`:'<span class="chip pending">Not signed</span>';
+  const thism=inhouse?'—':cur?`<span class="chip ${billState(cur)}">${BILL_STATUS[billState(cur)]}</span>`:(a.status==='live'?'<span class="chip pending">No bill yet</span>':'—');
+  return `<tr class="pick ${clEditing===c.id?'sel':''}" onclick="openClient('${c.id}')"><td><b>${esc(c.name)}</b>${a.contact_name?`<div class="note">${esc(a.contact_name)}</div>`:''}</td><td>${st}</td><td>${con}</td><td class="money">${inhouse?'—':inr(a.monthly_fee)}</td><td>${thism}</td><td class="money ${due?'due':''}">${inhouse?'—':inr(due)}</td><td>${esc(a.onboarded_on||'—')}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No clients match this filter.</td></tr>';
+ if(clEditing)renderBills();
+}
+function setVal(id,v){const el=document.getElementById(id);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}
+function clMsg(t,err){const m=document.getElementById('clMsg');m.textContent=t||'';m.classList.toggle('err',!!err)}
+function openClient(id){
+ clEditing=id;const c=id?db.clients.find(x=>x.id===id):null,a=id?acct(id):{status:'onboarding',billing_day:5};
+ document.getElementById('clEditor').hidden=false;document.getElementById('clBilling').hidden=!id;
+ document.getElementById('clTitle').textContent=c?c.name:'Add client';
+ document.getElementById('clSub').textContent=c?'Edit details, contract and billing':'Also adds the client to the calendar and content pages';
+ setVal('clName',c?.name);setVal('clType',c?.type||'Client');setVal('clTarget',c?.target??0);
+ setVal('clStatus',a.status);setVal('clOnboarded',a.onboarded_on);setVal('clContact',a.contact_name);setVal('clEmail',a.contact_email);setVal('clPhone',a.contact_phone);
+ setVal('clFee',a.monthly_fee||'');setVal('clBillDay',a.billing_day||5);setVal('clSigned',a.contract_signed);setVal('clSignedOn',a.contract_signed_on);setVal('clEnd',a.contract_end);setVal('clContract',a.contract_url);setVal('clNotes',a.notes);
+ clMsg('');renderBilling();
+ if(id){const mk=monthKey(iso(new Date()));setVal('billMonth',mk);setVal('billAmount',a.monthly_fee||'');setVal('billDue',billDueFor(mk,a.billing_day));setVal('billNote','')}
+ document.getElementById('clEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeClient(){clEditing=null;document.getElementById('clEditor').hidden=true;renderBilling()}
+async function saveClient(){
+ const name=document.getElementById('clName').value.trim();if(!name){clMsg('Enter the client name.',true);return}
+ const g=id=>document.getElementById(id),btn=g('clSave');btn.disabled=true;clMsg('');
+ try{
+  let id=clEditing;
+  if(id){const c=db.clients.find(x=>x.id===id);if(c){c.name=name;c.type=g('clType').value;c.target=+g('clTarget').value||0}}
+  else{id='c_'+Date.now();db.clients.push({id,name,type:g('clType').value,target:+g('clTarget').value||0,static:null,reels:null,carousel:null,instagram:'',drive:'',color:CLIENT_PALETTE[db.clients.length%CLIENT_PALETTE.length]})}
+  const row={client_id:id,status:g('clStatus').value,onboarded_on:g('clOnboarded').value||null,contact_name:g('clContact').value.trim(),contact_email:g('clEmail').value.trim(),contact_phone:g('clPhone').value.trim(),
+   monthly_fee:+g('clFee').value||0,billing_day:Math.min(28,Math.max(1,+g('clBillDay').value||5)),contract_signed:g('clSigned').checked,contract_signed_on:g('clSignedOn').value||null,contract_end:g('clEnd').value||null,contract_url:g('clContract').value.trim(),notes:g('clNotes').value.trim(),updated_at:new Date().toISOString()};
+  if(row.contract_signed&&!row.contract_signed_on)row.contract_signed_on=iso(new Date());
+  const {data,error}=await sb.from('client_accounts').upsert(row).select().single();
+  if(error){clMsg('Could not save: '+error.message,true);return}
+  accounts[id]=data;save();toast(clEditing?'Client updated':'Client added');
+  openClient(id);
+ }finally{btn.disabled=false}
+}
+function renderBills(){
+ const mine=bills.filter(b=>b.client_id===clEditing);
+ const owed=mine.reduce((s,b)=>s+billOwed(b),0),paid=mine.reduce((s,b)=>s+(+b.paid_amount||0),0);
+ document.getElementById('clBillSummary').textContent=mine.length?`${mine.length} bill${mine.length===1?'':'s'} · ${inr(paid)} received · ${inr(owed)} outstanding`:'No bills yet';
+ document.getElementById('billTable').innerHTML=mine.map(b=>{const st=billState(b);return `<tr><td><b>${monthName(monthKey(b.period))}</b>${b.notes?`<div class="note">${esc(b.notes)}</div>`:''}</td><td class="money">${inr(b.amount)}</td><td>${esc(b.due_date||'—')}</td><td><span class="chip ${st}">${BILL_STATUS[st]}</span></td><td class="money">${+b.paid_amount?inr(b.paid_amount)+(b.paid_on?`<div class="note">${esc(b.paid_on)}</div>`:''):'—'}</td><td>${esc([b.method,b.reference].filter(Boolean).join(' · ')||'—')}</td><td><div class="rowactions">${b.status==='paid'||b.status==='cancelled'?'':`<button class="btn" onclick="recordPayment('${b.id}')">Record payment</button>`}${b.status==='cancelled'?'':`<button class="btn" onclick="cancelBill('${b.id}')">Cancel</button>`}<button class="btn" onclick="deleteBill('${b.id}')">Delete</button></div></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No bills yet. Add the first one above, or use "Create this month\'s bills".</td></tr>';
+}
+async function addBill(){
+ const m=document.getElementById('billMonth').value,amount=+document.getElementById('billAmount').value;
+ if(!m||!(amount>0)){toast('Choose a month and enter an amount');return}
+ if(bills.some(b=>b.client_id===clEditing&&monthKey(b.period)===m&&b.status!=='cancelled')&&!confirm('There is already a bill for '+monthName(m)+'. Add another?'))return;
+ const {data,error}=await sb.from('client_invoices').insert({client_id:clEditing,period:m+'-01',amount,due_date:document.getElementById('billDue').value||null,notes:document.getElementById('billNote').value.trim()}).select().single();
+ if(error){toast('Could not add bill: '+error.message);return}
+ bills.unshift(data);bills.sort((a,b)=>b.period.localeCompare(a.period));renderBilling();toast('Bill added');
+}
+async function recordPayment(id){
+ const b=bills.find(x=>x.id===id);if(!b)return;
+ const left=Math.max(0,(+b.amount||0)-(+b.paid_amount||0));
+ const amt=prompt('Amount received (₹)',left);if(amt===null)return;const n=+amt;if(!(n>0)){toast('Enter an amount above zero');return}
+ const on=prompt('Date received (YYYY-MM-DD)',iso(new Date()));if(on===null)return;
+ const method=prompt('Payment method (Bank transfer, UPI, Cash, Card…)',b.method||'Bank transfer');if(method===null)return;
+ const ref=prompt('Reference / transaction ID (optional)',b.reference||'')??'';
+ const total=(+b.paid_amount||0)+n;
+ const upd={paid_amount:total,paid_on:on||iso(new Date()),method:method.trim(),reference:ref.trim(),status:total>=(+b.amount||0)?'paid':'partial'};
+ const {data,error}=await sb.from('client_invoices').update(upd).eq('id',id).select().single();
+ if(error){toast('Could not record payment: '+error.message);return}
+ Object.assign(b,data);renderBilling();toast(upd.status==='paid'?'Marked as paid':'Part payment recorded');
+}
+async function cancelBill(id){
+ if(!confirm('Cancel this bill? It stays in the history but no longer counts as owed.'))return;
+ const {data,error}=await sb.from('client_invoices').update({status:'cancelled'}).eq('id',id).select().single();
+ if(error){toast('Could not cancel: '+error.message);return}
+ Object.assign(bills.find(x=>x.id===id),data);renderBilling();toast('Bill cancelled');
+}
+async function deleteBill(id){
+ if(!confirm('Delete this bill permanently? This cannot be undone. Use Cancel instead to keep a record.'))return;
+ const {error}=await sb.from('client_invoices').delete().eq('id',id);
+ if(error){toast('Could not delete: '+error.message);return}
+ bills=bills.filter(x=>x.id!==id);renderBilling();toast('Bill deleted');
+}
+async function generateBills(){
+ const mk=monthKey(iso(new Date()));
+ const todo=db.clients.filter(c=>c.type!=='In-house').map(c=>acct(c.id)).filter(a=>accounts[a.client_id]&&a.status==='live'&&+a.monthly_fee>0&&!bills.some(b=>b.client_id===a.client_id&&monthKey(b.period)===mk&&b.status!=='cancelled'));
+ if(!todo.length){toast('Every live client with a monthly fee already has a bill for '+monthName(mk));return}
+ if(!confirm(`Create ${monthName(mk)} bills for ${todo.length} live client${todo.length===1?'':'s'}?\n\n`+todo.map(a=>clientName(a.client_id)+': '+inr(a.monthly_fee)).join('\n')))return;
+ const {data,error}=await sb.from('client_invoices').insert(todo.map(a=>({client_id:a.client_id,period:mk+'-01',amount:a.monthly_fee,due_date:billDueFor(mk,a.billing_day)}))).select();
+ if(error){toast('Could not create bills: '+error.message);return}
+ bills=[...data,...bills].sort((a,b)=>b.period.localeCompare(a.period));renderBilling();toast(data.length+' bill'+(data.length===1?'':'s')+' created');
 }
 
 // ── Admin dashboard ──────────────────────────────────────────────────────
