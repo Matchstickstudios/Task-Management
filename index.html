@@ -12,6 +12,30 @@
 .kanban-card b{font-size:11px;display:block}.kanban-card small{font-size:10px;color:var(--muted);display:block;margin:4px 0 8px}
 .kanban-card select{width:100%;border:1px solid var(--line);border-radius:5px;padding:6px;font-size:10px;background:white}
 @media(max-width:900px){.kanban{grid-template-columns:repeat(5,220px)}}
+
+button.avatar{border:0;cursor:pointer}
+body:not(.is-admin) .admin-only{display:none!important}
+body.locked .shell{visibility:hidden}
+.gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;padding:20px}
+.gate[hidden]{display:none}
+.gatecard{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px;width:100%;max-width:380px}
+.gatecard .brand{padding:0 0 18px}
+.gatecard h2{margin:0 0 4px;font-size:18px}
+.gatecard form{display:grid;gap:12px;margin-top:16px}
+.gatecard label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.gatecard input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+.gatecard .btn{width:100%;justify-content:center;padding:10px}
+.gatemsg{margin-top:12px;font-size:12px;color:var(--muted)}
+.gatemsg.err{color:var(--ember)}
+.gatelinks{margin-top:14px;font-size:12px;text-align:center;color:var(--muted)}
+.gatelinks a{color:var(--blue);text-decoration:none}
+.rolebadge{display:inline-block;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:650;background:var(--bluebg);color:var(--blue)}
+.rolebadge.admin{background:var(--soft);color:var(--ember)}
+.rolebadge.editor{background:var(--greenbg);color:var(--green)}
+.rolebadge.pending{background:var(--amberbg);color:var(--amber)}
+#users .task{grid-template-columns:70px 1fr}
+.roletable select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+body.readonly .content input:disabled,body.readonly .content select:disabled{background:#faf9f7;color:var(--ink);opacity:1;cursor:not-allowed}
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
 <button data-view="clients"><i class="dot"></i><span>Client management</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
@@ -23,8 +47,10 @@
 <button data-view="team"><i class="dot"></i><span>Team workload</span></button>
 <button data-view="weekly"><i class="dot"></i><span>Weekly planner</span></button>
 <button data-view="reports"><i class="dot"></i><span>Reports & delivery</span></button>
-<button data-view="settings"><i class="dot"></i><span>Links & settings</span></button></nav><div class="sidefoot">MATCHSTICK STUDIOS · INTERNAL</div></aside>
-<main class="main"><header class="top"><div class="crumb">Workspace / <b id="crumb">Overview</b></div><div class="topright"><button class="btn primary" onclick="addWorkTask('General')">＋ Assign task</button><span class="pill">LOCAL WORKSPACE</span><div class="avatar">MS</div></div></header><div class="content">
+<button data-view="settings"><i class="dot"></i><span>Links & settings</span></button>
+<div class="navlabel admin-only">Admin</div>
+<button data-view="users" class="admin-only"><i class="dot"></i><span>Users & roles</span></button></nav><div class="sidefoot">MATCHSTICK STUDIOS · INTERNAL</div></aside>
+<main class="main"><header class="top"><div class="crumb">Workspace / <b id="crumb">Overview</b></div><div class="topright"><button class="btn primary" onclick="addWorkTask('General')">＋ Assign task</button><span class="pill" id="rolePill">LOCAL WORKSPACE</span><button class="avatar" id="avatar" onclick="showView('profile')" title="My profile">MS</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden>Sign out</button></div></header><div class="content">
 <section class="section active" id="overview"><div class="heading"><div><div class="eyebrow">Production control centre</div><h1>Social content overview</h1><p class="sub">One view of monthly commitments, production progress and what needs to happen today.</p></div><div class="actions"><button class="btn" onclick="exportData()">Export data</button><button class="btn primary" onclick="showView('tasks')">Open today's tasks →</button></div></div>
 <div class="stats"><div class="stat"><label>Monthly content commitment</label><strong id="totalPosts">74</strong><small id="accountCount">Across 7 accounts</small></div><div class="stat"><label>Assets approved</label><strong id="approvedCount">0</strong><small>Ready for scheduling</small></div><div class="stat"><label>In production</label><strong id="productionCount">0</strong><small>Brief, copy or creative stage</small></div><div class="stat"><label>Published this month</label><strong id="publishedCount">0</strong><small>Logged as published</small></div></div>
 <div class="layout"><div><div class="panel"><div class="panelhead"><div><h2>Account commitments</h2><small>Monthly post volume by brand</small></div><button class="btn" onclick="showView('clients')">Manage accounts</button></div><div class="clientlist" id="overviewClients"></div></div><div class="panel"><div class="panelhead"><div><h2>Production pipeline</h2><small>Current status of all content items</small></div><button class="btn" onclick="showView('workflow')">View pipeline</button></div><div class="workflow" id="pipelineStats"></div></div></div>
@@ -85,8 +111,39 @@
  <div class="panel"><div class="panelhead"><h2>Delivery log</h2><small>Completed and approved work</small></div><div class="tablewrap"><table><thead><tr><th>Deliverable</th><th>Project</th><th>Owner</th><th>Status</th><th>Deadline</th><th>Asset / evidence</th></tr></thead><tbody id="deliveryTable"></tbody></table></div></div>
 </section>
 <section class="section" id="settings"><div class="heading"><div><div class="eyebrow">Workspace connections</div><h1>Links & settings</h1><p class="sub">Add shared resources and define the daily production rhythm.</p></div></div><div class="layout"><div class="panel"><div class="panelhead"><h2>Shared production resources</h2></div><div class="fieldgrid"><div class="field full"><label>Master Google Drive folder</label><input id="masterDrive" placeholder="Paste shared Drive folder URL"></div><div class="field full"><label>Content calendar / planning sheet</label><input id="planningLink" placeholder="Paste planning document URL"></div><div class="field full"><label>Team communication channel</label><input id="teamLink" placeholder="Paste WhatsApp / Slack link"></div></div><div class="formrow"><button class="btn primary" onclick="saveSettings()">Save links</button></div></div><div class="panel"><div class="panelhead"><h2>Daily task trigger rules</h2></div><p class="note">The dashboard creates a daily task list when opened or refreshed. It uses each content item's status, due date and publish date to determine what needs attention.</p><div class="tasklist" style="margin-top:12px"><div class="task"><span class="tag blue">09:00</span><div><strong>Daily production review</strong><small>Review today's assigned content and overdue work.</small></div></div><div class="task"><span class="tag blue">11:00</span><div><strong>Creative production</strong><small>Move briefs and copy-approved items into design / edit.</small></div></div><div class="task"><span class="tag blue">16:00</span><div><strong>Approval & scheduling check</strong><small>Check approved assets, captions and next-day publishing.</small></div></div><div class="task"><span class="tag blue">18:00</span><div><strong>Publishing confirmation</strong><small>Confirm live links and mark published items.</small></div></div></div><p class="note" style="margin-top:12px">These are workflow checkpoints, not background notifications. A browser-only dashboard cannot run scheduled jobs while it is closed.</p></div></div></section>
+<section class="section" id="users">
+ <div class="heading"><div><div class="eyebrow">Admin</div><h1>Users & roles</h1><p class="sub">Decide who can see the workspace and who can edit the content calendar.</p></div><div class="actions"><button class="btn" onclick="loadProfiles()">Refresh</button></div></div>
+ <div class="stats"><div class="stat"><label>People</label><strong id="userCount">0</strong><small>With an account</small></div><div class="stat"><label>Waiting for approval</label><strong id="pendingCount">0</strong><small>Signed up, no access yet</small></div><div class="stat"><label>Editors</label><strong id="editorCount">0</strong><small>Can change the calendar</small></div><div class="stat"><label>Viewers</label><strong id="viewerCount">0</strong><small>Read-only</small></div></div>
+ <div class="panel"><div class="panelhead"><div><h2>Team accounts</h2><small>Role changes apply the next time that person loads the page</small></div></div><div class="tablewrap"><table class="roletable"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody id="usersTable"></tbody></table></div></div>
+ <div class="panel"><h2>What each role can do</h2><div class="tasklist"><div class="task"><span class="rolebadge admin">Admin</span><div><strong>Full control</strong><small>Edit everything, approve new people and change roles.</small></div></div><div class="task"><span class="rolebadge editor">Editor</span><div><strong>Edit content</strong><small>Add and update calendar items, tasks, accounts and links.</small></div></div><div class="task"><span class="rolebadge">Viewer</span><div><strong>Read-only</strong><small>See the calendar and every dashboard, change nothing.</small></div></div><div class="task"><span class="rolebadge pending">Pending</span><div><strong>No access</strong><small>Has signed up and is waiting for an admin. Use this to remove someone's access too.</small></div></div></div></div>
+</section>
+<section class="section" id="profile">
+ <div class="heading"><div><div class="eyebrow">Account</div><h1>My profile</h1><p class="sub">Your account and what you are allowed to do in this workspace.</p></div></div>
+ <div class="layout"><div class="panel"><div class="panelhead"><h2>Profile</h2><span class="rolebadge" id="profileRole">Local</span></div><div class="fieldgrid"><div class="field full"><label>Full name</label><input id="profileName" placeholder="Your name"></div><div class="field full"><label>Email</label><input id="profileEmail" disabled></div></div><div class="formrow" style="margin-top:12px"><button class="btn primary" id="profileSave" onclick="saveProfile()">Save profile</button></div></div><div class="panel"><h2>Your access</h2><p class="note" id="profileAccess"></p></div></div>
+</section>
 </div></main></div><div class="toast" id="toast"></div>
+<div class="gate" id="authGate" hidden><div class="gatecard"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div>
+ <div id="authBox"><h2 id="gateTitle">Sign in</h2><div class="note" id="gateSub">Use your team account to open the workspace.</div>
+  <form id="authForm" onsubmit="return authSubmit(event)"><div id="nameField" hidden><label for="authName">Full name</label><input id="authName" autocomplete="name"></div><div><label for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email"></div><div><label for="authPass">Password</label><input id="authPass" type="password" required minlength="6" autocomplete="current-password"></div><button class="btn primary" id="authBtn" type="submit">Sign in</button></form>
+  <div class="gatelinks"><a href="#" id="modeLink" onclick="return setAuthMode(authMode==='signin'?'signup':'signin')">Create an account</a> · <a href="#" onclick="return forgotPassword()">Forgot password?</a></div></div>
+ <div id="pendingBox" hidden><h2>Waiting for approval</h2><div class="note">Your account is created. An admin needs to give you access before you can open the workspace.</div><form onsubmit="return false"><button class="btn primary" type="button" onclick="boot()">Check again</button><button class="btn" type="button" onclick="signOut()">Sign out</button></form></div>
+ <div class="gatemsg" id="gateMsg"></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ── Cloud workspace (Supabase). Leave the placeholders to run in local-only mode. ──
+const SUPABASE_URL='https://kvygfwgrjjgfcxakqyly.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_IRwYZXoMUeItJKyZjFIeUg_HEyEXnaG';
+const CLOUD=!SUPABASE_URL.startsWith('YOUR_')&&!!window.supabase;
+const sb=CLOUD?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+if(CLOUD)document.body.classList.add('locked');
+let me=null,remoteStamp=null,profiles=[],authMode='signin',saving=Promise.resolve(),subscribed=false;
+const ROLES=['pending','viewer','editor','admin'];
+const ROLE_LABEL={pending:'Pending',viewer:'Viewer',editor:'Editor',admin:'Admin'};
+const ROLE_ACCESS={admin:'Admin: you can edit everything, approve new people and change roles.',editor:'Editor: you can add and update calendar content, tasks, accounts and links.',viewer:'Viewer: you can see the calendar and every dashboard, but you cannot change anything. Ask an admin if you need to edit.',pending:'Pending: an admin has not given you access yet.'};
+function canEdit(){return !CLOUD||!!(me&&(me.role==='admin'||me.role==='editor'))}
+function isAdmin(){return !!(CLOUD&&me&&me.role==='admin')}
+function requireEdit(){if(canEdit())return true;toast('View-only access. Ask an admin for editor rights.');return false}
 const KEY='matchstick_social_production_v1';const statuses=['Brief pending','Copywriting','Creative production','Internal review','Client approval','Approved / ready','Scheduled','Published'];const stages=[['Brief pending','Brief'],['Copywriting','Copy'],['Creative production','Create'],['Internal review','Internal review'],['Client approval','Client approval'],['Approved / ready','Approved'],['Scheduled','Scheduled'],['Published','Published']];
 const baseClients=[
 {id:'ms',name:'Matchstick Studios',type:'In-house',target:11,static:null,reels:null,carousel:null,instagram:'',drive:''},
@@ -121,8 +178,8 @@ ensureDB();
 
 let view='overview';let month=new Date();month.setDate(1);let selectedDate=iso(new Date());
 function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.clients){if(!Array.isArray(x.workTasks))x.workTasks=[];return x}}catch(e){}return {clients:baseClients,items:[],settings:{},checks:{}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function parseDate(s){return s?new Date(s+'T12:00:00'):null}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
-function showView(v){view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings'})[v];renderAll()}
+function save(){if(!CLOUD){localStorage.setItem(KEY,JSON.stringify(db));renderAll();return}if(!canEdit()){toast('View-only access. Your change was not saved.');pullWorkspace().catch(()=>{});return}renderAll();saving=saving.then(pushWorkspace)};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function parseDate(s){return s?new Date(s+'T12:00:00'):null}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function showView(v){if(v==='users'){if(!isAdmin())return;loadProfiles()}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Users & roles',profile:'My profile'})[v];renderAll()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function totalTarget(){return db.clients.reduce((a,c)=>a+(+c.target||0),0)}function makeTasks(date){let d=date||iso(new Date()),out=[];db.items.forEach(it=>{let due=it.dueDate===d,pub=it.publishDate===d,over=it.dueDate&&it.dueDate<d&&!['Published','Approved / ready','Scheduled'].includes(it.status);if(due||pub||over){let prefix=over?'Overdue':pub?'Publish today':'Due today';let text=over?'Move '+it.title+' forward — due '+it.dueDate:pub?'Publish / verify '+it.title:'Work on '+it.title+' · '+it.status;out.push({id:it.id+'_'+(over?'over':pub?'pub':'due'),itemId:it.id,text,client:clientName(it.clientId),time:pub?'18:00':it.status==='Brief pending'?'09:00':it.status==='Client approval'?'16:00':'11:00',kind:pub?'Publish':over?'Overdue':'Production'})}});return out.sort((a,b)=>a.time.localeCompare(b.time))}
 function checked(id){return !!db.checks[id]}function toggleTask(id){db.checks[id]=!db.checks[id];save()}
@@ -154,6 +211,7 @@ function syncBatchCounts(){
  document.getElementById('batchHint').textContent=c.id==='cocoon'?'Cocoon Ventures: 45-day cycle with 3 blogs per cycle. Adjust quantities before generating.':'Quantities are prefilled from the account commitment.';
 }
 function scheduleBatch(){
+ if(!requireEdit())return;
  const c=db.clients.find(x=>x.id===document.getElementById('batchClient').value);if(!c)return;
  const start=document.getElementById('batchStart').value,first=document.getElementById('batchFirstPublish').value||start;
  const days=Math.max(1,+document.getElementById('batchDays').value||30);
@@ -181,10 +239,10 @@ function editItem(id,k,v){let i=db.items.find(x=>x.id===id);if(i){i[k]=v;save();
 function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();document.getElementById('monthTitle').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});document.getElementById('monthPicker').value=y+'-'+String(m+1).padStart(2,'0');let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');for(let n=0;n<42;n++){let d=new Date(start);d.setDate(start.getDate()+n);let ds=iso(d),items=db.items.filter(i=>calendarMilestones(i).some(m=>m[1]===ds));html+=`<div class="day ${d.getMonth()!==m?'muted':''} ${ds===iso(new Date())?'today':''} ${ds===selectedDate?'selected':''}" onclick="selectDay('${ds}')"><div class="daynum">${d.getDate()}</div>${items.slice(0,3).map(i=>{const ms=calendarMilestones(i).find(m=>m[1]===ds);const c=db.clients.find(x=>x.id===i.clientId);const col=c?.color||defaultColor(i.clientId);return `<span class="event" style="background:${col}22;color:${col};border-left:3px solid ${col}">${esc(clientName(i.clientId))} · ${esc(ms?.[0]||'Post')}</span>`}).join('')}${items.length>3?`<span class="event">+${items.length-3} more</span>`:''}</div>`}document.getElementById('calendarGrid').innerHTML=html;renderSelectedDay()}
 function selectDay(d){selectedDate=d;renderCalendar()}function renderSelectedDay(){let items=db.items.filter(i=>calendarMilestones(i).some(m=>m[1]===selectedDate));let tasks=makeTasks(selectedDate);document.getElementById('selectedDayTasks').innerHTML=`<h3>${parseDate(selectedDate).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h3>`+(items.length?items.flatMap(i=>calendarMilestones(i).filter(m=>m[1]===selectedDate).map(m=>`<div class="task"><div class="tasktime">${esc(m[0])}</div><div><strong>${esc(i.title)}</strong><small>${esc(clientName(i.clientId))} · ${esc(i.status)}</small></div><span class="tag">${esc(m[0])}</span></div>`)).join(''):'<div class="empty">No content scheduled for this date.</div>')+`<p class="note" style="margin-top:10px">${tasks.length} related production task(s) will appear in the daily queue.</p>`}
 function shiftMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}document.getElementById('monthPicker').onchange=e=>{if(e.target.value){let [y,m]=e.target.value.split('-').map(Number);month=new Date(y,m-1,1);renderCalendar()}};document.getElementById('taskDate').value=iso(new Date());document.getElementById('taskDate').onchange=renderTasks;
-function addClient(){let name=prompt('Account / brand name?');if(!name)return;let id='c_'+Date.now();db.clients.push({id,name,type:'Client',target:0,static:null,reels:null,carousel:null,instagram:'',drive:''});save();toast('Account added')}
-function addContentPrompt(){if(!db.clients.length)return;let client=prompt('Enter account name exactly:\n'+db.clients.map(c=>c.name).join('\n'));if(!client)return;let c=db.clients.find(x=>x.name.toLowerCase()===client.toLowerCase());if(!c){toast('Account not found — add it under Client accounts');return}let title=prompt('Content title / working name?');if(!title)return;let format=prompt('Format: Static, Reel or Carousel','Reel')||'Reel';let publish=prompt('Publish date (YYYY-MM-DD), optional','');let due=prompt('Production due date (YYYY-MM-DD), optional','');const pub=publish||'';const design=due||(pub?dateShift(pub,-10):'');db.items.push({id:'i_'+Date.now(),clientId:c.id,title,format,owner:'',status:'Brief pending',dueDate:design,designDate:design,revisionDate:pub?dateShift(pub,-6):'',approvalDate:pub?dateShift(pub,-3):'',publishDate:pub,asset:''});save();toast('Content item created')}
+function addClient(){if(!requireEdit())return;let name=prompt('Account / brand name?');if(!name)return;let id='c_'+Date.now();db.clients.push({id,name,type:'Client',target:0,static:null,reels:null,carousel:null,instagram:'',drive:''});save();toast('Account added')}
+function addContentPrompt(){if(!requireEdit())return;if(!db.clients.length)return;let client=prompt('Enter account name exactly:\n'+db.clients.map(c=>c.name).join('\n'));if(!client)return;let c=db.clients.find(x=>x.name.toLowerCase()===client.toLowerCase());if(!c){toast('Account not found — add it under Client accounts');return}let title=prompt('Content title / working name?');if(!title)return;let format=prompt('Format: Static, Reel or Carousel','Reel')||'Reel';let publish=prompt('Publish date (YYYY-MM-DD), optional','');let due=prompt('Production due date (YYYY-MM-DD), optional','');const pub=publish||'';const design=due||(pub?dateShift(pub,-10):'');db.items.push({id:'i_'+Date.now(),clientId:c.id,title,format,owner:'',status:'Brief pending',dueDate:design,designDate:design,revisionDate:pub?dateShift(pub,-6):'',approvalDate:pub?dateShift(pub,-3):'',publishDate:pub,asset:''});save();toast('Content item created')}
 function generateTasks(force){renderTasks();renderOverview();if(force)toast('Daily task queue refreshed')}
-function saveSettings(){db.settings={masterDrive:document.getElementById('masterDrive').value,planningLink:document.getElementById('planningLink').value,teamLink:document.getElementById('teamLink').value};save();toast('Shared links saved')}
+function saveSettings(){if(!requireEdit())return;db.settings={masterDrive:document.getElementById('masterDrive').value,planningLink:document.getElementById('planningLink').value,teamLink:document.getElementById('teamLink').value};save();toast('Shared links saved')}
 function renderSettings(){['masterDrive','planningLink','teamLink'].forEach(k=>document.getElementById(k).value=db.settings?.[k]||'')}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='matchstick-social-production-data.json';a.click();URL.revokeObjectURL(a.href)}
 
@@ -197,6 +255,7 @@ function recommendOwner(dept,taskName=''){
  return 'Rohit';
 }
 function addWorkTask(dept='General'){
+ if(!requireEdit())return;
  const name=prompt('Task name / deliverable?');if(!name)return;
  const project=prompt('Client / project name?','Internal');if(project===null)return;
  const suggested=recommendOwner(dept,name);
@@ -273,6 +332,130 @@ function renderWeeklyKanban(){
  el.innerHTML=cols.map(([label,states])=>{const ts=tasks.filter(t=>states.includes(t.status));return `<div class="kanban-col"><div class="kanban-head"><span>${label}</span><span class="tag">${ts.length}</span></div>${ts.map(t=>`<div class="kanban-card"><b>${esc(t.name)}</b><small>${esc(t.project||'General')} · ${esc(t.owner||'Unassigned')}<br>${esc(t.deadline||'No deadline')} · ${esc(t.priority||'Medium')}</small><select onchange="editWorkTask('${t.id}','status',this.value)">${TASK_STATUSES.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<div class="empty">No tasks</div>'}</div>`}).join('');
 }
 
-function renderAll(){renderOverview();renderClients();renderHandles();renderApproved();renderSpecialSections();let sel=document.getElementById('filterClient');let old=sel.value;sel.innerHTML='<option value="all">All accounts</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old||'all';renderContentTable();renderPipeline('pipelineLarge');renderCalendar();renderTasks();renderSettings();fillBatchClientOptions();renderWeeklyKanban()}
-renderAll();
+function renderAll(){renderOverview();renderClients();renderHandles();renderApproved();renderSpecialSections();let sel=document.getElementById('filterClient');let old=sel.value;sel.innerHTML='<option value="all">All accounts</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old||'all';renderContentTable();renderPipeline('pipelineLarge');renderCalendar();renderTasks();renderSettings();fillBatchClientOptions();renderWeeklyKanban();applyPermissions()}
+
+// ── Accounts, roles and the shared workspace ─────────────────────────────
+const VIEW_CONTROLS=['monthPicker','taskDate','filterClient','handleSearch'];
+function applyPermissions(){
+ const ro=!canEdit();
+ document.body.classList.toggle('readonly',ro);document.body.classList.toggle('is-admin',isAdmin());
+ document.querySelectorAll('.content input,.content select,.content textarea').forEach(el=>{if(VIEW_CONTROLS.includes(el.id)||el.closest('#profile,#users'))return;el.disabled=ro});
+ document.querySelectorAll('button[onclick]').forEach(b=>{if(/^(add|scheduleBatch|saveSettings)/.test(b.getAttribute('onclick')))b.hidden=ro});
+}
+function applyRemote(r){db=r.data||{};if(!db.clients)db.clients=baseClients;remoteStamp=r.updated_at;ensureDB();renderAll()}
+async function pullWorkspace(){
+ const {data,error}=await sb.from('workspace').select('data,updated_at').eq('id',1).maybeSingle();
+ if(error)throw error;
+ if(data){applyRemote(data);return}
+ if(!isAdmin())throw new Error('The workspace has not been set up yet. An admin needs to sign in first.');
+ // First admin sign-in: move this browser's existing local data into the shared workspace.
+ const {data:made,error:e2}=await sb.from('workspace').insert({id:1,data:load(),updated_by:me.id}).select('data,updated_at').single();
+ if(e2)throw e2;applyRemote(made);
+}
+async function pushWorkspace(){
+ const {data,error}=await sb.from('workspace').update({data:db,updated_at:new Date().toISOString(),updated_by:me.id}).eq('id',1).eq('updated_at',remoteStamp).select('updated_at');
+ if(error){toast('Could not save: '+error.message);await pullWorkspace().catch(()=>{});return}
+ if(!data.length){await pullWorkspace().catch(()=>{});toast('Someone else just changed the workspace. Latest version loaded, please redo your last change.');return}
+ remoteStamp=data[0].updated_at;
+}
+function subscribeWorkspace(){
+ if(subscribed)return;subscribed=true;
+ sb.channel('workspace').on('postgres_changes',{event:'UPDATE',schema:'public',table:'workspace'},p=>{
+  if(!p.new||Date.parse(p.new.updated_at)===Date.parse(remoteStamp))return;
+  if(p.new.updated_by===me?.id)return;
+  if(document.activeElement&&document.activeElement.matches('.content input:not([type=checkbox]),.content select'))document.activeElement.blur();
+  applyRemote(p.new);
+ }).subscribe();
+}
+function setGateMsg(t,err){const m=document.getElementById('gateMsg');m.textContent=t||'';m.classList.toggle('err',!!err)}
+function showGate(mode,msg,err){
+ document.getElementById('authGate').hidden=false;document.body.classList.add('locked');
+ document.getElementById('authBox').hidden=mode==='pending';document.getElementById('pendingBox').hidden=mode!=='pending';
+ if(mode!=='pending')setAuthMode(mode);setGateMsg(msg,err);
+}
+function hideGate(){document.getElementById('authGate').hidden=true;document.body.classList.remove('locked')}
+function setAuthMode(m){
+ authMode=m;const up=m==='signup';
+ document.getElementById('gateTitle').textContent=up?'Create an account':'Sign in';
+ document.getElementById('gateSub').textContent=up?'An admin will give you access after you sign up.':'Use your team account to open the workspace.';
+ document.getElementById('nameField').hidden=!up;document.getElementById('authName').required=up;
+ document.getElementById('authBtn').textContent=up?'Create account':'Sign in';
+ document.getElementById('modeLink').textContent=up?'I already have an account':'Create an account';
+ document.getElementById('authPass').autocomplete=up?'new-password':'current-password';
+ setGateMsg('');return false;
+}
+async function authSubmit(e){
+ e.preventDefault();const btn=document.getElementById('authBtn');
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPass').value;
+ btn.disabled=true;setGateMsg('');
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:document.getElementById('authName').value.trim()},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(!data.session){setAuthMode('signin');setGateMsg('Check your email to confirm your account, then sign in here.');return false}
+  }else{
+   const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+  }
+  document.getElementById('authPass').value='';
+  await boot();
+ }catch(err){setGateMsg(err.message||String(err),true)}
+ finally{btn.disabled=false}
+ return false;
+}
+async function forgotPassword(){
+ const email=document.getElementById('authEmail').value.trim();
+ if(!email){setGateMsg('Enter your email first, then click "Forgot password?".',true);return false}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ setGateMsg(error?error.message:'Password reset link sent. Check your email.',!!error);return false;
+}
+async function signOut(){if(sb)await sb.auth.signOut();location.reload()}
+function initials(n){return (n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'MS'}
+function renderProfile(){
+ const badge=document.getElementById('profileRole'),name=document.getElementById('profileName');
+ if(!CLOUD||!me){badge.textContent='Local';badge.className='rolebadge';name.disabled=true;document.getElementById('profileSave').hidden=true;document.getElementById('profileAccess').textContent='This dashboard is running in local mode: there are no accounts, and data is saved only in this browser.';return}
+ badge.textContent=ROLE_LABEL[me.role];badge.className='rolebadge '+me.role;
+ name.value=me.full_name||'';document.getElementById('profileEmail').value=me.email||'';
+ document.getElementById('profileAccess').textContent=ROLE_ACCESS[me.role];
+ document.getElementById('rolePill').textContent=ROLE_LABEL[me.role].toUpperCase();
+ const av=document.getElementById('avatar');av.textContent=initials(me.full_name||me.email);av.title=(me.full_name||me.email)+' · My profile';
+ document.getElementById('signOutBtn').hidden=false;
+}
+async function saveProfile(){
+ if(!me)return;const full_name=document.getElementById('profileName').value.trim();
+ const {error}=await sb.from('profiles').update({full_name}).eq('id',me.id);
+ if(error){toast('Could not save profile: '+error.message);return}
+ me.full_name=full_name;renderProfile();toast('Profile saved');if(isAdmin())loadProfiles();
+}
+async function loadProfiles(){
+ if(!isAdmin())return;
+ const {data,error}=await sb.from('profiles').select('id,email,full_name,role,created_at').order('created_at');
+ if(error){toast('Could not load users: '+error.message);return}
+ profiles=data;renderUsers();
+}
+function renderUsers(){
+ const n=r=>profiles.filter(p=>p.role===r).length;
+ document.getElementById('userCount').textContent=profiles.length;document.getElementById('pendingCount').textContent=n('pending');
+ document.getElementById('editorCount').textContent=n('editor')+n('admin');document.getElementById('viewerCount').textContent=n('viewer');
+ document.getElementById('usersTable').innerHTML=profiles.map(p=>{const self=p.id===me.id;return `<tr><td><b>${esc(p.full_name||'—')}</b>${self?' <span class="note">(you)</span>':''}</td><td>${esc(p.email)}</td><td><select ${self?'disabled title="You cannot change your own role"':''} onchange="setRole('${p.id}',this.value)">${ROLES.map(r=>`<option value="${r}" ${r===p.role?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select></td><td>${esc((p.created_at||'').slice(0,10))}</td></tr>`}).join('')||'<tr><td colspan="4" class="empty">No accounts yet.</td></tr>';
+}
+async function setRole(id,role){
+ const {error}=await sb.from('profiles').update({role}).eq('id',id);
+ toast(error?'Could not change role: '+error.message:'Role updated');loadProfiles();
+}
+async function boot(){
+ if(!CLOUD){renderAll();renderProfile();return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){me=null;showGate('signin');return}
+ const {data:prof,error}=await sb.from('profiles').select('id,email,full_name,role').eq('id',session.user.id).maybeSingle();
+ if(error||!prof){showGate('signin','Could not load your profile'+(error?': '+error.message:'.'),true);return}
+ me=prof;
+ if(me.role==='pending'){showGate('pending');return}
+ try{await pullWorkspace()}catch(e){showGate('pending',e.message||String(e),true);return}
+ hideGate();renderProfile();subscribeWorkspace();if(isAdmin())loadProfiles();
+}
+if(CLOUD)sb.auth.onAuthStateChange(ev=>{
+ if(ev==='PASSWORD_RECOVERY')setTimeout(async()=>{const pw=prompt('Choose a new password (at least 6 characters)');if(!pw)return;const {error}=await sb.auth.updateUser({password:pw});toast(error?error.message:'Password updated')},0);
+ if(ev==='SIGNED_OUT'&&me){me=null;showGate('signin')}
+});
+boot();
 </script></body></html>
