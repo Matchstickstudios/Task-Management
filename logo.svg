@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" role="img" aria-label="Matchstick">
+  <rect width="28" height="28" rx="8" fill="#201e1b"/>
+  <!-- pencil in place of the matchstick's stick -->
+  <rect x="10.5" y="8" width="7" height="11.5" fill="#ffffff"/>
+  <path d="M14 8v11.5" stroke="#dcd7cf" stroke-width="0.9"/>
+  <path d="M10.5 19.5h7L14 25.6z" fill="#f2c79a"/>
+  <path d="M12.75 23.3h2.5L14 25.6z" fill="#77736c"/>
+  <!-- match head -->
+  <circle cx="14" cy="6.5" r="3.6" fill="#d84b25"/>
+</svg>
