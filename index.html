@@ -47,6 +47,32 @@ body.locked .shell{visibility:hidden}
 .content input:disabled,.content select:disabled{background:#faf9f7;color:var(--ink);opacity:1;cursor:not-allowed}
 
 #selectedDayTasks .task,#upcoming .task{grid-template-columns:58px minmax(0,1fr) auto}
+/* Status board */
+.stats.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.stat.jump{cursor:pointer;text-align:left;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.stat.jump:hover{border-color:#d9d4cb}
+.stat.jump.alert strong{color:var(--ember)}
+.statusgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.statusgrid .panel{margin:0;min-width:0}
+.statusgrid .panel.wide{grid-column:1/-1}
+.stq{font-size:11px;color:var(--muted)}
+.stlist{display:grid;gap:7px;max-height:440px;overflow:auto}
+.stlist .task{grid-template-columns:64px minmax(0,1fr) auto;cursor:pointer}
+.stlist .task:hover{background:#faf9f7}
+.stlist .task strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stdate{font-size:11px;font-weight:650;color:var(--muted)}
+.stdate.late{color:var(--ember)}
+.tag.red{background:var(--soft);color:var(--ember)}
+.stfilters{display:flex;gap:8px;flex-wrap:wrap}
+.stfilters select{border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:#fff;font-size:12px}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:7px}
+.strow b{display:flex;align-items:center;gap:7px}
+.strow .dotc{width:9px;height:9px;border-radius:50%;flex:none}
+.strow small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.stnums{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:1100px){.stats.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.statusgrid{grid-template-columns:1fr}}
+@media(max-width:640px){.stats.six{grid-template-columns:repeat(2,minmax(0,1fr))}.stfilters{width:100%}.stfilters select{flex:1}.strow{grid-template-columns:1fr}.stnums{justify-content:flex-start}}
 /* Password show/hide */
 .pwwrap{position:relative}
 .gatecard .pwwrap input{padding-right:64px}
@@ -107,7 +133,7 @@ body.locked .shell{visibility:hidden}
  .gate{padding:14px;align-items:start;padding-top:8vh}
  .gatecard{padding:22px}
 }
-</style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
+</style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="status"><i class="dot"></i><span>Status board</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
 <button data-view="clients"><i class="dot"></i><span>Client management</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
 <button data-view="approved"><i class="dot"></i><span>Approved content</span></button>
@@ -122,7 +148,7 @@ body.locked .shell{visibility:hidden}
 <div class="navlabel admin-only">Admin</div>
 <button data-view="users" class="admin-only"><i class="dot"></i><span>Admin dashboard</span></button></nav><button class="btn sidesignout" id="sideSignOut" onclick="signOut()" hidden>Sign out</button><div class="sidefoot">MATCHSTICK STUDIOS · INTERNAL</div></aside><div class="navshade" onclick="toggleNav(false)"></div>
 <main class="main"><header class="top"><div class="crumbwrap"><button class="menubtn" id="menuBtn" onclick="toggleNav()" aria-label="Open menu" aria-expanded="false">☰</button><div class="crumb"><span class="crumbpre">Workspace / </span><b id="crumb">Overview</b></div></div><div class="topright"><button class="btn primary" onclick="addWorkTask('General')" aria-label="Assign task">＋<span class="lbl"> Assign task</span></button><span class="pill" id="rolePill">LOCAL WORKSPACE</span><button class="avatar" id="avatar" onclick="showView('profile')" title="My profile">MS</button><button class="btn" id="signOutBtn" onclick="signOut()" hidden>Sign out</button></div></header><div class="content">
-<section class="section active" id="overview"><div class="heading"><div><div class="eyebrow">Production control centre</div><h1>Social content overview</h1><p class="sub">One view of monthly commitments, production progress and what needs to happen today.</p></div><div class="actions"><button class="btn" onclick="exportData()">Export data</button><button class="btn primary" onclick="showView('tasks')">Open today's tasks →</button></div></div>
+<section class="section active" id="overview"><div class="heading"><div><div class="eyebrow">Production control centre</div><h1>Social content overview</h1><p class="sub">One view of monthly commitments, production progress and what needs to happen today.</p></div><div class="actions"><button class="btn" onclick="exportData()">Export data</button><button class="btn" onclick="showView('status')">Status board</button><button class="btn primary" onclick="showView('tasks')">Open today's tasks →</button></div></div>
 <div class="stats"><div class="stat"><label>Monthly content commitment</label><strong id="totalPosts">74</strong><small id="accountCount">Across 7 accounts</small></div><div class="stat"><label>Assets approved</label><strong id="approvedCount">0</strong><small>Ready for scheduling</small></div><div class="stat"><label>In production</label><strong id="productionCount">0</strong><small>Brief, copy or creative stage</small></div><div class="stat"><label>Published this month</label><strong id="publishedCount">0</strong><small>Logged as published</small></div></div>
 <div class="layout"><div><div class="panel"><div class="panelhead"><div><h2>Account commitments</h2><small>Monthly post volume by brand</small></div><button class="btn" onclick="showView('clients')">Manage accounts</button></div><div class="clientlist" id="overviewClients"></div></div><div class="panel"><div class="panelhead"><div><h2>Production pipeline</h2><small>Current status of all content items</small></div><button class="btn" onclick="showView('workflow')">View pipeline</button></div><div class="workflow" id="pipelineStats"></div></div></div>
 <div><div class="panel"><div class="panelhead"><div><h2>Today's task queue</h2><small id="todayLabel"></small></div><span class="tag amber" id="taskCount">0 tasks</span></div><div class="tasklist" id="todayTasks"></div><div class="formrow"><button class="btn" style="width:100%" onclick="showView('tasks')">View full task queue →</button></div></div><div class="panel"><div class="panelhead"><h2>Upcoming publishing</h2><button class="btn" onclick="showView('calendar')">Calendar →</button></div><div id="upcoming"></div></div></div></div></section>
@@ -182,6 +208,19 @@ body.locked .shell{visibility:hidden}
  <div class="panel"><div class="panelhead"><h2>Delivery log</h2><small>Completed and approved work</small></div><div class="tablewrap"><table><thead><tr><th>Deliverable</th><th>Project</th><th>Owner</th><th>Status</th><th>Deadline</th><th>Asset / evidence</th></tr></thead><tbody id="deliveryTable"></tbody></table></div></div>
 </section>
 <section class="section" id="settings"><div class="heading"><div><div class="eyebrow">Workspace connections</div><h1>Links & settings</h1><p class="sub">Add shared resources and define the daily production rhythm.</p></div></div><div class="layout"><div class="panel"><div class="panelhead"><h2>Shared production resources</h2></div><div class="fieldgrid"><div class="field full"><label>Master Google Drive folder</label><input id="masterDrive" placeholder="Paste shared Drive folder URL"></div><div class="field full"><label>Content calendar / planning sheet</label><input id="planningLink" placeholder="Paste planning document URL"></div><div class="field full"><label>Team communication channel</label><input id="teamLink" placeholder="Paste WhatsApp / Slack link"></div></div><div class="formrow"><button class="btn primary" onclick="saveSettings()">Save links</button></div></div><div class="panel"><div class="panelhead"><h2>Daily task trigger rules</h2></div><p class="note">The dashboard creates a daily task list when opened or refreshed. It uses each content item's status, due date and publish date to determine what needs attention.</p><div class="tasklist" style="margin-top:12px"><div class="task"><span class="tag blue">09:00</span><div><strong>Daily production review</strong><small>Review today's assigned content and overdue work.</small></div></div><div class="task"><span class="tag blue">11:00</span><div><strong>Creative production</strong><small>Move briefs and copy-approved items into design / edit.</small></div></div><div class="task"><span class="tag blue">16:00</span><div><strong>Approval & scheduling check</strong><small>Check approved assets, captions and next-day publishing.</small></div></div><div class="task"><span class="tag blue">18:00</span><div><strong>Publishing confirmation</strong><small>Confirm live links and mark published items.</small></div></div></div><p class="note" style="margin-top:12px">These are workflow checkpoints, not background notifications. A browser-only dashboard cannot run scheduled jobs while it is closed.</p></div></div></section>
+<section class="section" id="status">
+ <div class="heading"><div><div class="eyebrow">At a glance</div><h1>Status board</h1><p class="sub">What's being made, who owns it, what's due, waiting, late, publishing and delivered.</p></div><div class="actions stfilters"><select id="statusClient" aria-label="Filter by client" onchange="renderStatus()"></select><select id="statusOwner" aria-label="Filter by owner" onchange="renderStatus()"></select></div></div>
+ <div class="stats six" id="statusTiles"></div>
+ <div class="statusgrid">
+  <div class="panel wide" id="stProducePanel"><div class="panelhead"><div><h2>What needs to be produced</h2><div class="stq">Open creatives by client and format, against the monthly commitment</div></div><span class="tag" id="stProduceCount"></span></div><div class="stlist" id="stProduce"></div></div>
+  <div class="panel" id="stDuePanel"><div class="panelhead"><div><h2>Due today & this week</h2><div class="stq">Design, revision, approval and post dates, plus task deadlines</div></div><span class="tag" id="stDueCount"></span></div><div class="stlist" id="stDue"></div></div>
+  <div class="panel" id="stLatePanel"><div class="panelhead"><div><h2>Delayed or blocked</h2><div class="stq">Dates that have passed without the step being done, and blocked tasks</div></div><span class="tag red" id="stLateCount"></span></div><div class="stlist" id="stLate"></div></div>
+  <div class="panel" id="stWaitingPanel"><div class="panelhead"><div><h2>Waiting for revision or approval</h2><div class="stq">Internal review, client approval and revision requests</div></div><span class="tag amber" id="stWaitingCount"></span></div><div class="stlist" id="stWaiting"></div></div>
+  <div class="panel" id="stPublishPanel"><div class="panelhead"><div><h2>Scheduled to publish</h2><div class="stq">Next 14 days, flagged if not approved yet</div></div><span class="tag blue" id="stPublishCount"></span></div><div class="stlist" id="stPublish"></div></div>
+  <div class="panel" id="stOwnersPanel"><div class="panelhead"><div><h2>Who owns what</h2><div class="stq">Open content and tasks per person</div></div></div><div class="stlist" id="stOwners"></div></div>
+  <div class="panel" id="stDeliveredPanel"><div class="panelhead"><div><h2>Delivered this month</h2><div class="stq">Published content and completed tasks</div></div><span class="tag green" id="stDeliveredCount"></span></div><div class="stlist" id="stDelivered"></div></div>
+ </div>
+</section>
 <section class="section" id="users">
  <div class="heading"><div><div class="eyebrow">Admin</div><h1>Admin dashboard</h1><p class="sub">Invite people, manage their accounts and decide what each role and each person can see and edit.</p></div><div class="actions"><button class="btn" onclick="loadAdmin()">Refresh</button></div></div>
  <div class="stats"><div class="stat"><label>Active members</label><strong id="userCount">0</strong><small>Can sign in</small></div><div class="stat"><label>Invites pending</label><strong id="pendingCount">0</strong><small>Not joined yet</small></div><div class="stat"><label>Admins</label><strong id="adminCount">0</strong><small>Full control</small></div><div class="stat"><label>No access</label><strong id="disabledCount">0</strong><small>Removed accounts</small></div></div>
@@ -224,6 +263,7 @@ const ROLE_LABEL={admin:'Admin',editor:'Editor',viewer:'Viewer',disabled:'No acc
 const LEVEL_LABEL={none:'Hidden',view:'View',edit:'Edit'};
 // One row per page. "data" is the part of the workspace that page edits.
 const FEATURES=[
+ {key:'status',label:'Status board',def:'view'},
  {key:'calendar',label:'Content calendar',data:'items'},
  {key:'tasks',label:'Daily task queue',data:'checks'},
  {key:'clients',label:'Client management',data:'clients'},
@@ -243,7 +283,7 @@ function isAdmin(){return !!(CLOUD&&me&&me.role==='admin')}
 function levelFor(f,role,overrides){
  if(role==='admin')return FEATURES.find(x=>x.key===f)?.data?'edit':'view';
  if(role==='disabled')return 'none';
- let l=(overrides||{})[f]??(rolePerms[role]||{})[f]??'none';
+ let l=(overrides||{})[f]??(rolePerms[role]||{})[f]??FEATURES.find(x=>x.key===f)?.def??'none';
  if(l==='edit'&&!FEATURES.find(x=>x.key===f)?.data)l='view';
  return l;
 }
@@ -294,7 +334,7 @@ function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.clients)
 function save(){if(!CLOUD){localStorage.setItem(KEY,JSON.stringify(db));renderAll();return}if(!canEdit()){toast('View-only access. Your change was not saved.');pullWorkspace().catch(()=>{});return}renderAll();saving=saving.then(pushWorkspace)};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function parseDate(s){return s?new Date(s+'T12:00:00'):null}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function toggleNav(open){const on=open??!document.body.classList.contains('nav-open');document.body.classList.toggle('nav-open',on);document.getElementById('menuBtn').setAttribute('aria-expanded',on)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)});
-function showView(v){toggleNav(false);if(v==='users'){if(!isAdmin())return;loadAdmin()}else if(!canView(v)){toast('You do not have access to that page');return}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Admin dashboard',profile:'My profile'})[v];renderAll()}
+function showView(v){toggleNav(false);if(v==='users'){if(!isAdmin())return;loadAdmin()}else if(!canView(v)){toast('You do not have access to that page');return}view=v;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('crumb').textContent=({overview:'Overview',status:'Status board',calendar:'Content calendar',tasks:'Daily task queue',clients:'Client management',handles:'Social handles',approved:'Approved content',workflow:'Production pipeline',uiux:'UI/UX planner',performance:'Performance tracker',development:'Development tracker',team:'Team workload',weekly:'Weekly planner',reports:'Reports & delivery',settings:'Links & settings',users:'Admin dashboard',profile:'My profile'})[v];renderAll()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function totalTarget(){return db.clients.reduce((a,c)=>a+(+c.target||0),0)}function makeTasks(date){let d=date||iso(new Date()),out=[];db.items.forEach(it=>{let due=it.dueDate===d,pub=it.publishDate===d,over=it.dueDate&&it.dueDate<d&&!['Published','Approved / ready','Scheduled'].includes(it.status);if(due||pub||over){let prefix=over?'Overdue':pub?'Publish today':'Due today';let text=over?'Move '+it.title+' forward — due '+it.dueDate:pub?'Publish / verify '+it.title:'Work on '+it.title+' · '+it.status;out.push({id:it.id+'_'+(over?'over':pub?'pub':'due'),itemId:it.id,text,client:clientName(it.clientId),time:pub?'18:00':it.status==='Brief pending'?'09:00':it.status==='Client approval'?'16:00':'11:00',kind:pub?'Publish':over?'Overdue':'Production'})}});return out.sort((a,b)=>a.time.localeCompare(b.time))}
 function checked(id){return !!db.checks[id]}function toggleTask(id){if(!requireEdit('tasks')){renderAll();return}db.checks[id]=!db.checks[id];save()}
@@ -447,10 +487,88 @@ function renderWeeklyKanban(){
  el.innerHTML=cols.map(([label,states])=>{const ts=tasks.filter(t=>states.includes(t.status));return `<div class="kanban-col"><div class="kanban-head"><span>${label}</span><span class="tag">${ts.length}</span></div>${ts.map(t=>`<div class="kanban-card"><b>${esc(t.name)}</b><small>${esc(t.project||'General')} · ${esc(t.owner||'Unassigned')}<br>${esc(t.deadline||'No deadline')} · ${esc(t.priority||'Medium')}</small><select onchange="editWorkTask('${t.id}','status',this.value)">${TASK_STATUSES.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<div class="empty">No tasks</div>'}</div>`}).join('');
 }
 
-function renderAll(){renderOverview();renderClients();renderHandles();renderApproved();renderSpecialSections();let sel=document.getElementById('filterClient');let old=sel.value;sel.innerHTML='<option value="all">All accounts</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old||'all';renderContentTable();renderPipeline('pipelineLarge');renderCalendar();renderTasks();renderSettings();fillBatchClientOptions();renderWeeklyKanban();applyPermissions()}
+function renderAll(){renderOverview();renderClients();renderHandles();renderApproved();renderSpecialSections();let sel=document.getElementById('filterClient');let old=sel.value;sel.innerHTML='<option value="all">All accounts</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old||'all';renderContentTable();renderPipeline('pipelineLarge');renderCalendar();renderTasks();renderSettings();fillBatchClientOptions();renderWeeklyKanban();renderStatus();applyPermissions()}
+
+// ── Status board ─────────────────────────────────────────────────────────
+const ITEM_DONE=['Approved / ready','Scheduled','Published'];
+const TASK_DONE=['Completed','Approved'];
+const TASK_WAIT=['Internal Review','Client Review','Revision Required'];
+// A milestone counts as done once the item has moved past that step.
+const MS_DONE_AT={Design:'Internal review',Revision:'Client approval',Approval:'Approved / ready',Post:'Published'};
+function msDone(i,label){return statuses.indexOf(i.status)>=statuses.indexOf(MS_DONE_AT[label]||'Published')}
+function taskView(t){return ({'UI/UX':'uiux',Performance:'performance',Development:'development'})[t.department]||'weekly'}
+function openDay(d){const x=parseDate(d);if(!x)return;month=new Date(x.getFullYear(),x.getMonth(),1);selectedDate=d;showView('calendar')}
+function dayLabel(d,today){if(d===today)return 'Today';const x=parseDate(d),diff=Math.round((x-parseDate(today))/864e5);if(diff===1)return 'Tomorrow';if(diff<0)return (-diff)+'d late';return x.toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}
+function stRow(r,today){
+ const go=r.item?`openDay('${r.date||today}')`:`showView('${r.view}')`;
+ return `<div class="task" role="button" tabindex="0" onclick="${go}" onkeydown="if(event.key==='Enter')${go}"><div class="stdate ${r.date&&r.date<today?'late':''}">${r.date?esc(dayLabel(r.date,today)):'—'}</div><div><strong>${esc(r.title)}</strong><small>${esc(r.sub)}</small></div>${r.tag?`<span class="tag ${r.cls||''}">${esc(r.tag)}</span>`:''}</div>`;
+}
+function stList(id,rows,today,empty){document.getElementById(id).innerHTML=rows.length?rows.map(r=>stRow(r,today)).join(''):`<div class="empty">${empty}</div>`}
+function fillSelect(id,opts,all){const s=document.getElementById(id),old=s.value;s.innerHTML=`<option value="all">${all}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');s.value=opts.some(o=>o[0]===old)?old:'all';return s.value}
+function renderStatus(){
+ if(!document.getElementById('statusTiles'))return;
+ const today=iso(new Date()),now=new Date(),end=new Date(now);end.setDate(now.getDate()+((7-now.getDay())%7));const weekEnd=iso(end);
+ const in7=dateShift(today,7),in14=dateShift(today,14),monthKey=today.slice(0,7);
+ const owners=[...new Set([...db.items.map(i=>i.owner||'Unassigned'),...db.workTasks.map(t=>t.owner||'Unassigned')])].sort();
+ const fc=fillSelect('statusClient',db.clients.map(c=>[c.id,c.name]),'All clients');
+ const fo=fillSelect('statusOwner',owners.map(o=>[o,o]),'Everyone');
+ const cname=fc==='all'?null:clientName(fc).toLowerCase();
+ const items=db.items.filter(i=>(fc==='all'||i.clientId===fc)&&(fo==='all'||(i.owner||'Unassigned')===fo));
+ const tasks=db.workTasks.filter(t=>(fc==='all'||String(t.project||'').toLowerCase()===cname)&&(fo==='all'||(t.owner||'Unassigned')===fo));
+ const openItems=items.filter(i=>!ITEM_DONE.includes(i.status)),openTasks=tasks.filter(t=>!TASK_DONE.includes(t.status));
+ const iSub=i=>clientName(i.clientId)+' · '+(i.format||'Content')+' · '+(i.owner||'Unassigned');
+ const tSub=t=>(t.project||'Internal')+' · '+(t.department||'Task')+' · '+(t.owner||'Unassigned');
+
+ // Due today / this week: steps not yet done, dated today to Sunday
+ const due=[];items.forEach(i=>calendarMilestones(i).forEach(([l,d])=>{if(d>=today&&d<=weekEnd&&!msDone(i,l))due.push({item:1,date:d,title:i.title,sub:iSub(i),tag:l})}));
+ openTasks.forEach(t=>{if(t.deadline&&t.deadline>=today&&t.deadline<=weekEnd)due.push({view:taskView(t),date:t.deadline,title:t.name,sub:tSub(t),tag:'Deadline',cls:/High|Urgent/.test(t.priority||'')?'amber':''})});
+ due.sort((a,b)=>a.date.localeCompare(b.date));
+
+ // Delayed or blocked: dates passed without the step being done, plus blocked tasks
+ const late=[];items.forEach(i=>{const miss=calendarMilestones(i).filter(([l,d])=>d<today&&!msDone(i,l));if(miss.length){const [l,d]=miss[0];late.push({item:1,date:d,title:i.title,sub:iSub(i)+' · '+i.status,tag:l+' missed',cls:'red'})}});
+ openTasks.forEach(t=>{if(t.status==='Blocked')late.push({view:taskView(t),date:t.deadline||'',title:t.name,sub:tSub(t),tag:'Blocked',cls:'red'});else if(t.deadline&&t.deadline<today)late.push({view:taskView(t),date:t.deadline,title:t.name,sub:tSub(t)+' · '+t.status,tag:'Overdue',cls:'red'})});
+ late.sort((a,b)=>(a.date||'0').localeCompare(b.date||'0'));
+
+ // Waiting for revision or approval
+ const waiting=[...items.filter(i=>['Internal review','Client approval'].includes(i.status)).map(i=>({item:1,date:i.approvalDate||i.publishDate||'',title:i.title,sub:iSub(i),tag:i.status,cls:'amber'})),
+  ...tasks.filter(t=>TASK_WAIT.includes(t.status)).map(t=>({view:taskView(t),date:t.deadline||'',title:t.name,sub:tSub(t),tag:t.status,cls:'amber'}))].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+
+ // Scheduled to publish in the next 14 days
+ const pub=items.filter(i=>i.publishDate&&i.publishDate>=today&&i.publishDate<=in14&&i.status!=='Published').sort((a,b)=>a.publishDate.localeCompare(b.publishDate))
+  .map(i=>{const ready=['Approved / ready','Scheduled'].includes(i.status);return {item:1,date:i.publishDate,title:i.title,sub:iSub(i),tag:ready?i.status:'Not approved yet',cls:ready?'green':'red'}});
+
+ // Delivered this month
+ const delivered=[...items.filter(i=>i.status==='Published'&&(!i.publishDate||i.publishDate.startsWith(monthKey))).map(i=>({item:1,date:i.publishDate||'',title:i.title,sub:iSub(i),tag:'Published',cls:'green'})),
+  ...tasks.filter(t=>t.status==='Completed'&&(!t.deadline||t.deadline.startsWith(monthKey))).map(t=>({view:taskView(t),date:t.deadline||'',title:t.name,sub:tSub(t),tag:'Completed',cls:'green'}))].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+ // What needs to be produced, per client
+ const clients=db.clients.filter(c=>fc==='all'||c.id===fc);
+ const produce=clients.map(c=>{const mine=openItems.filter(i=>i.clientId===c.id),fm={};mine.forEach(i=>fm[i.format||'Other']=(fm[i.format||'Other']||0)+1);
+  const planned=items.filter(i=>i.clientId===c.id&&(i.publishDate||'').startsWith(monthKey)).length,t=+c.target||0;
+  return {c,mine,fm,planned,t}}).filter(x=>x.mine.length||x.t);
+ document.getElementById('stProduce').innerHTML=produce.map(({c,mine,fm,planned,t})=>`<div class="strow"><div><b><i class="dotc" style="background:${c.color||defaultColor(c.id)}"></i>${esc(c.name)}</b><small>${mine.length} in production${Object.keys(fm).length?' · '+Object.entries(fm).map(([f,n])=>n+' '+esc(f)+(n>1&&!/s$/.test(f)?'s':'')).join(', '):''}</small></div><div class="stnums">${t?`<span class="tag ${planned<t?'amber':'green'}">${planned} / ${t} planned this month</span>`:''}${['Static','Reel','Carousel','Blog'].map(f=>c[{Static:'static',Reel:'reels',Carousel:'carousel',Blog:'blogs'}[f]]?`<span class="tag">${c[{Static:'static',Reel:'reels',Carousel:'carousel',Blog:'blogs'}[f]]} ${f}</span>`:'').join('')}</div></div>`).join('')||'<div class="empty">Nothing in production for this filter.</div>';
+ document.getElementById('stProduceCount').textContent=openItems.length+' open';
+
+ // Who owns what
+ const own={};const add=(o,k)=>{o=o||'Unassigned';own[o]=own[o]||{c:0,t:0,l:0};own[o][k]++};
+ openItems.forEach(i=>add(i.owner,'c'));openTasks.forEach(t=>add(t.owner,'t'));
+ late.forEach(r=>{const src=r.item?items.find(i=>i.title===r.title):tasks.find(t=>t.name===r.title);if(src)add(src.owner,'l')});
+ document.getElementById('stOwners').innerHTML=Object.entries(own).sort((a,b)=>b[1].l-a[1].l||(b[1].c+b[1].t)-(a[1].c+a[1].t)).map(([o,n])=>`<div class="strow" role="button" tabindex="0" style="cursor:pointer" onclick="document.getElementById('statusOwner').value=${esc(JSON.stringify(o))};renderStatus()"><div><b>${esc(o)}</b><small>${n.c} content · ${n.t} tasks</small></div><div class="stnums">${n.l?`<span class="tag red">${n.l} late</span>`:'<span class="tag green">On track</span>'}</div></div>`).join('')||'<div class="empty">No open work.</div>';
+
+ stList('stDue',due,today,'Nothing due between today and Sunday.');
+ stList('stLate',late,today,'Nothing delayed or blocked.');
+ stList('stWaiting',waiting,today,'Nothing waiting for review or approval.');
+ stList('stPublish',pub,today,'Nothing scheduled in the next 14 days.');
+ stList('stDelivered',delivered,today,'Nothing delivered yet this month.');
+ [['stDueCount',due],['stLateCount',late],['stWaitingCount',waiting],['stPublishCount',pub],['stDeliveredCount',delivered]].forEach(([id,a])=>document.getElementById(id).textContent=a.length);
+
+ const pub7=pub.filter(r=>r.date<=in7).length;
+ const tiles=[['In production',openItems.length,'Open creatives','stProducePanel'],['Due this week',due.length,'Today to Sunday','stDuePanel'],['Waiting approval',waiting.length,'Review or revision','stWaitingPanel'],['Publishing soon',pub7,'Next 7 days','stPublishPanel'],['Delayed / blocked',late.length,'Needs attention','stLatePanel',late.length>0],['Delivered',delivered.length,'This month','stDeliveredPanel']];
+ document.getElementById('statusTiles').innerHTML=tiles.map(([l,n,s,p,a])=>`<button class="stat jump ${a?'alert':''}" onclick="document.getElementById('${p}').scrollIntoView({behavior:'smooth',block:'start'})"><label>${l}</label><strong>${n}</strong><small>${s}</small></button>`).join('');
+}
 
 // ── Accounts, permissions and the shared workspace ───────────────────────
-const VIEW_CONTROLS=['monthPicker','taskDate','filterClient','handleSearch'];
+const VIEW_CONTROLS=['monthPicker','taskDate','filterClient','handleSearch','statusClient','statusOwner'];
 function applyPermissions(){
  document.body.classList.toggle('is-admin',isAdmin());document.body.classList.toggle('readonly',!canEdit());
  document.querySelectorAll('.nav button[data-view]').forEach(b=>{if(b.dataset.view!=='users')b.hidden=!canView(b.dataset.view)});
