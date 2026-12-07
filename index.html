@@ -47,6 +47,14 @@ body.locked .shell{visibility:hidden}
 .content input:disabled,.content select:disabled{background:#faf9f7;color:var(--ink);opacity:1;cursor:not-allowed}
 
 #selectedDayTasks .task,#upcoming .task{grid-template-columns:58px minmax(0,1fr) auto}
+/* Desktop sidebar: scrolls when the list is taller than the window, footer sits below the list */
+.side{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.side .brand{flex:none}
+.side .nav{flex:1 0 auto}
+.nav button{padding:8px 10px}
+.navlabel{padding:13px 10px 5px}
+.sidefoot{position:static;flex:none;margin-top:18px;padding:0 10px;font-size:10px;white-space:nowrap}
+.sidesignout{flex:none}
 /* Status board */
 .stats.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .stat.jump{cursor:pointer;text-align:left;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
