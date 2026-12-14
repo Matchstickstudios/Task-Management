@@ -417,3 +417,6 @@ drop trigger if exists email_notification on public.notifications;
 create trigger email_notification
   before insert on public.notifications
   for each row execute function public.email_notification();
+
+-- Make the API see the new tables and functions straight away.
+notify pgrst, 'reload schema';
