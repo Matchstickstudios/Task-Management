@@ -2,7 +2,7 @@
 
 **Product:** Matchstick Production System (studio operations dashboard)
 **Live:** https://taskmanagement.matchstickstudios.in
-**Current version:** 1.6.0, design 1.7.0 (see [versioning.md](versioning.md))
+**Current version:** 1.7.0, design 1.7.0 (see [versioning.md](versioning.md))
 **Design file:** [Figma — Matchstick Production System](https://www.figma.com/design/ezbPRCSOwaghjYKTFhGxAm)
 **Source brief:** [Product brief & roadmap](../Matchstick-Studios-Product-Brief-and-Roadmap.md)
 
@@ -45,7 +45,7 @@ Status key: ✅ built and live · 🟡 partial · ⬜ not started
 |---|---|---|
 | Overview | ✅ | Commitments, approvals, production, late work, today's tasks, upcoming publishing |
 | Status board | ✅ | Answers the nine questions; filter by client and owner |
-| Content calendar | ✅ | Month grid with design / revision / approval / publish milestones; day list |
+| Content calendar | ✅ | Month grid with design / revision / approval / publish milestones; day list; plan PDF import; item details with brief, per-step assignees, comments and Drive links; My work; email notifications ([calendar.md](calendar.md)) |
 | Daily task queue | ✅ | Milestones due on a chosen day; tick to complete |
 
 ### Management
@@ -90,10 +90,10 @@ Taken from the brief's P1 list and ordered by value to the team:
 
 1. Activity history and audit log (who changed what, and when), with restore.
 2. Drag-and-drop on the Weekly planner.
-3. Comments on tasks and content items.
-4. Deadline and overdue notifications (email first).
+3. Comments on Weekly planner tasks (content items have them since 1.7.0).
+4. Scheduled deadline and overdue reminder emails (change emails shipped in 1.7.0).
 5. Multiple revision rounds and a client approval workflow.
-6. File attachments and asset previews (Google Drive).
+6. Asset previews and Drive browsing (Drive links on content items shipped in 1.7.0).
 7. CSV / Excel export.
 8. Recurring tasks and task dependencies.
 9. Workload and capacity planning.

@@ -6,6 +6,19 @@ All notable changes to the Matchstick Production System. The format follows
 after the fact, from the commit history.
 
 ## [Unreleased]
+
+## [1.7.0] — 2026-12-14
+### Added
+- Import a client's content-plan PDF from the calendar. The preview shows every piece, its date, time, format, pillar and brief, and lets you fix titles and dates before importing. Each piece gets Design, Revision, Approval and Post dates and default assignees. Re-importing a revised plan updates it in place.
+- Plan markers (Start, Review, holidays, End) on the calendar, and plan cards with progress and Remove.
+- Item details panel: status, post time, the four dates with an assignee for each, the full brief, Google Drive links and comments. Opens from the calendar, the day list and the Production pipeline.
+- My work: every step assigned to you, grouped by Overdue, Today, Next 7 days, Later and Done, with a count in the sidebar.
+- "Assigned to me" filter on the calendar.
+- Email notifications through Resend for assignments, reassignments, date changes, the next step becoming due, comments, @mentions, Drive links and removals. Bulk changes are grouped into one email per person.
+- Database: `members()`, `item_comments` and `notifications`, with row-level security. Emails are sent by the database through `pg_net`, so no server is needed. See docs/calendar.md for the one-time setup.
+### Changed
+- Calendar events show the step and the piece's code and title. They are clickable, and done or overdue steps are marked.
+- Calendar columns keep equal widths when titles are long.
 ### Added (design and docs — no app change)
 - Figma design 1.7.0: all 30 desktop and 12 mobile screens, with auth modes, loading, empty, error and conflict states, a client editor and an access dialog.
 - Prototype links: every sidebar link, sign-in flows, the Assign task dialog and the client editor. Four flow starting points.

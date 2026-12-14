@@ -54,5 +54,6 @@ Versions before 1.6.0 were assigned after the fact, from the commit history.
 | 1.4.1 | 2026-12-07 | 2b2f5af | Desktop sidebar no longer cuts off the last pages |
 | 1.5.0 | 2026-12-07 | 58e5de6 | New logo: a matchstick with a pencil for the stick |
 | 1.6.0 | 2026-12-07 | 6ec1c1a | Themed in-app dialogs replace browser pop-ups; design system and docs |
+| 1.7.0 | 2026-12-14 | — | Plan PDF import, item details, per-step assignees, comments, Drive links, My work, email notifications |
 
 The full notes are in [CHANGELOG.md](../CHANGELOG.md).

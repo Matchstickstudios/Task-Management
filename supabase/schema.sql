@@ -284,3 +284,136 @@ create policy "client_invoices: admin only" on public.client_invoices
 
 grant select, insert, update, delete on public.client_accounts to authenticated;
 grant select, insert, update, delete on public.client_invoices to authenticated;
+
+-- ── Calendar: people, comments and email notifications ─────────────────────
+-- Content items and imported plans stay in the shared workspace (data.items
+-- and data.plans; only admins can change data.plans). Comments, Drive links
+-- and notifications live in their own tables so that anyone with access can
+-- comment or attach a file, even with view-only access to the calendar.
+
+-- Everyone who can be assigned work. Members can't read each other's
+-- profiles directly, so this returns only what assignment needs.
+create or replace function public.members()
+returns table (id uuid, full_name text, email text, role text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.full_name, p.email, p.role
+  from public.profiles p
+  where p.role in ('admin', 'editor', 'viewer')
+    and public.my_role() in ('admin', 'editor', 'viewer')
+  order by lower(coalesce(nullif(p.full_name, ''), p.email))
+$$;
+revoke execute on function public.members() from public, anon;
+grant execute on function public.members() to authenticated;
+
+create table if not exists public.item_comments (
+  id         uuid primary key default gen_random_uuid(),
+  item_id    text not null,                    -- id of the content item in the workspace
+  author_id  uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  body       text not null default '' check (char_length(body) <= 4000),
+  links      jsonb not null default '[]'::jsonb check (jsonb_typeof(links) = 'array'),
+  created_at timestamptz not null default now()
+);
+create index if not exists item_comments_item on public.item_comments (item_id, created_at);
+
+create table if not exists public.notifications (
+  id            uuid primary key default gen_random_uuid(),
+  recipient_id  uuid not null references auth.users (id) on delete cascade,
+  actor_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind          text not null default 'update',
+  item_id       text,
+  subject       text not null check (char_length(subject) <= 200),
+  body          text not null default '' check (char_length(body) <= 6000),
+  link          text not null default '',
+  email_status  text not null default 'queued',
+  email_request bigint,
+  created_at    timestamptz not null default now()
+);
+create index if not exists notifications_recipient on public.notifications (recipient_id, created_at desc);
+
+alter table public.item_comments enable row level security;
+alter table public.notifications enable row level security;
+
+drop policy if exists "item_comments: members read"     on public.item_comments;
+drop policy if exists "item_comments: members write own" on public.item_comments;
+drop policy if exists "item_comments: own or admin delete" on public.item_comments;
+create policy "item_comments: members read" on public.item_comments
+  for select to authenticated
+  using (public.my_role() in ('viewer', 'editor', 'admin'));
+create policy "item_comments: members write own" on public.item_comments
+  for insert to authenticated
+  with check (author_id = auth.uid() and public.my_role() in ('viewer', 'editor', 'admin'));
+create policy "item_comments: own or admin delete" on public.item_comments
+  for delete to authenticated
+  using (author_id = auth.uid() or public.my_role() = 'admin');
+
+drop policy if exists "notifications: read own"     on public.notifications;
+drop policy if exists "notifications: members send" on public.notifications;
+create policy "notifications: read own" on public.notifications
+  for select to authenticated
+  using (recipient_id = auth.uid() or actor_id = auth.uid() or public.my_role() = 'admin');
+create policy "notifications: members send" on public.notifications
+  for insert to authenticated
+  with check (
+    actor_id = auth.uid()
+    and recipient_id <> auth.uid()
+    and public.my_role() in ('viewer', 'editor', 'admin')
+    and exists (select 1 from public.profiles p
+                where p.id = recipient_id and p.role in ('admin', 'editor', 'viewer'))
+  );
+
+grant select, insert, delete on public.item_comments to authenticated;
+grant select, insert on public.notifications to authenticated;
+
+do $$ begin
+  alter publication supabase_realtime add table public.item_comments;
+exception when duplicate_object then null; end $$;
+
+-- Email: each new notification is sent through Resend's API by the database
+-- itself (pg_net), so no server or Edge Function is needed. One-time setup,
+-- in a separate query (keep the key out of this file):
+--   select vault.create_secret('re_your_resend_api_key', 'resend_api_key');
+--   select vault.create_secret('Matchstick Tasks <tasks@your-verified-domain>', 'notify_from');
+-- Until both exist, notifications are stored with email_status 'not configured'.
+create extension if not exists pg_net;
+
+create or replace function public.html_text(t text)
+returns text language sql immutable set search_path = '' as $$
+  select replace(replace(replace(replace(coalesce(t, ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), E'\n', '<br>')
+$$;
+
+create or replace function public.email_notification()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  api_key text; sender text; to_email text; to_name text; actor text; html text;
+begin
+  select decrypted_secret into api_key from vault.decrypted_secrets where name = 'resend_api_key' limit 1;
+  select decrypted_secret into sender  from vault.decrypted_secrets where name = 'notify_from' limit 1;
+  select email, full_name into to_email, to_name from public.profiles where id = new.recipient_id;
+  select coalesce(nullif(full_name, ''), email) into actor from public.profiles where id = new.actor_id;
+  if api_key is null or sender is null then new.email_status := 'not configured'; return new; end if;
+  if to_email is null or to_email = '' then new.email_status := 'no email'; return new; end if;
+  if new.link !~ '^https://' then new.link := ''; end if;
+  html := '<div style="font-family:Inter,Arial,sans-serif;color:#1f1b16;max-width:560px">'
+       || '<p style="margin:0 0 4px;color:#8a8076;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Matchstick tasks</p>'
+       || '<h2 style="margin:0 0 14px;font-size:20px">' || public.html_text(new.subject) || '</h2>'
+       || '<p style="margin:0 0 6px">Hi ' || public.html_text(coalesce(nullif(split_part(to_name, ' ', 1), ''), 'there')) || ',</p>'
+       || '<p style="margin:0 0 18px;line-height:1.55">' || public.html_text(new.body) || '</p>'
+       || case when new.link <> '' then '<p><a href="' || public.html_text(new.link)
+            || '" style="background:#e56b4a;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600">Open in Matchstick</a></p>' else '' end
+       || '<p style="margin:22px 0 0;color:#8a8076;font-size:12px">Sent because ' || public.html_text(coalesce(actor, 'a teammate'))
+       || ' assigned or updated work for you.</p></div>';
+  new.email_request := net.http_post(
+    url     := 'https://api.resend.com/emails',
+    headers := jsonb_build_object('Authorization', 'Bearer ' || api_key, 'Content-Type', 'application/json'),
+    body    := jsonb_build_object('from', sender, 'to', jsonb_build_array(to_email),
+                                  'subject', new.subject, 'html', html,
+                                  'text', new.body || case when new.link <> '' then E'\n\n' || new.link else '' end)
+  );
+  new.email_status := 'sent';
+  return new;
+end $$;
+
+drop trigger if exists email_notification on public.notifications;
+create trigger email_notification
+  before insert on public.notifications
+  for each row execute function public.email_notification();
