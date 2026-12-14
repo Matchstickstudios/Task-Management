@@ -8,14 +8,13 @@ dashboard safely.
 | Area | Owner (accountable) | Backup |
 |---|---|---|
 | Product scope and priorities | Rohit — Founder | — |
-| Design system and Figma file | Design owner (UI/UX) | Ramnath |
-| Code (`index.html`), hosting, domain | Ramnath — Web & development | Design owner |
+| Design system and Figma file | Hari Krishna — UI/UX & Strategy Lead | Ramnath |
+| Code (`index.html`), hosting, domain | Ramnath — Web & development | Hari Krishna |
 | Database, auth, email (Supabase, Resend) | Ramnath | Rohit |
 | User access (invites, roles, permissions) | Admins in the app | Rohit |
 | Client billing data | Rohit | — |
 
-Fill in the design owner's name when it's decided. One person is accountable for
-each area. Others can propose changes, but the owner approves them.
+One person is accountable for each area. Others can propose changes, but the owner approves them.
 
 ## 2. Sources of truth
 

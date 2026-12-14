@@ -2,7 +2,7 @@
 
 **Product:** Matchstick Production System (studio operations dashboard)
 **Live:** https://taskmanagement.matchstickstudios.in
-**Current version:** 1.6.0 (see [versioning.md](versioning.md))
+**Current version:** 1.6.0, design 1.7.0 (see [versioning.md](versioning.md))
 **Design file:** [Figma — Matchstick Production System](https://www.figma.com/design/ezbPRCSOwaghjYKTFhGxAm)
 **Source brief:** [Product brief & roadmap](../Matchstick-Studios-Product-Brief-and-Roadmap.md)
 
@@ -52,7 +52,7 @@ Status key: ✅ built and live · 🟡 partial · ⬜ not started
 
 | Feature | Status | Notes |
 |---|---|---|
-| Account setup | ✅ | Accounts, posting targets, format mix, Instagram and Drive links |
+| Account setup | ✅ | Accounts, posting targets, format mix, calendar colour per account, Instagram and Drive links |
 | Batch scheduler | ✅ | Quantities → dated content items, with a duplicate-cycle warning |
 | Custom cycles (e.g. 45-day cycle with blogs) | ✅ | Stored as account settings, not hard-coded |
 | Social handles | ✅ | |
@@ -97,7 +97,7 @@ Taken from the brief's P1 list and ordered by value to the team:
 7. CSV / Excel export.
 8. Recurring tasks and task dependencies.
 9. Workload and capacity planning.
-10. Client-specific calendar colours.
+10. Dark mode (tokens are ready in Figma).
 
 ## 5. Out of scope (P2–P3, scheduled separately)
 

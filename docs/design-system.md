@@ -14,15 +14,21 @@ decides which one moves.
 | Cover | Name, version, status, owners |
 | Getting started | How to use the file, page map, naming rules |
 | Foundations | Colour, typography, spacing, radius, elevation, breakpoints |
+| Tokens | Every variable in all eight collections, with values per mode and the CSS name |
 | Components | The component library, each with a description and its CSS class |
-| Screens — Desktop | Sign in, Overview, Content calendar, Status board, Clients, Admin dashboard, Weekly planner, Assign task dialog |
-| Screens — Mobile | Overview, Content calendar, navigation drawer, Assign task bottom sheet, Sign in |
+| Screens — Desktop | 30 frames (00–29): every page of the app, the client editor, access dialog, auth modes, loading, empty, error states and a Dark mode Overview. Prototype-linked |
+| Screens — Mobile | 12 frames (M1–M12): Overview, calendar, drawer, Assign task sheet, sign in, task queue, pipeline, clients, users, profile, states, No access |
 | Flows | Invite and onboarding, content milestones, task lifecycle |
 | Product scope | Feature inventory and roadmap (mirrors [product-scope.md](product-scope.md)) |
 | Versioning | Release history and the version rules (mirrors [versioning.md](versioning.md)) |
 | Governance | Ownership and change process (mirrors [governance.md](governance.md)) |
+| Design management | Screen inventory and status, handoff rules, QA checklist (mirrors [design-management.md](design-management.md)) |
+| User guide by role | Admin, Editor, Viewer and No access (mirrors [user-guide-roles.md](user-guide-roles.md)) |
+| Case study | Challenges and how they were solved (mirrors [case-study.md](case-study.md)) |
 
 ## Tokens
+
+The file has **eight variable collections**: Primitives, Color (Light · Dark), Spacing & Radius, Typography, Layout (Desktop · Tablet · Mobile), Motion, Elevation and Component. The full list is on the Figma *Tokens* page. The tables below cover the ones used most.
 
 Three variable collections:
 
@@ -137,3 +143,27 @@ Radius: 5 (chips) · 7 (controls) · 10 (cards) · 12 (dialogs) · full (pills, 
 - Sentence case for everything except the eyebrow.
 - Buttons say what happens: "Assign task", "Record payment", "Send invite". Avoid "OK" and "Submit".
 - Dates as `Thu 17 Dec`. Money in rupees with Indian grouping (`₹1,24,000`).
+
+### Layout, motion and elevation tokens (added in design 1.7.0)
+
+| Token | Desktop / Tablet / Mobile | Code today |
+|---|---|---|
+| layout/sidebar-width | 220 / 0 / 0 (drawer instead) | `.shell` grid column |
+| layout/drawer-width | — / 270 / 270 | drawer CSS |
+| layout/topbar-height | 62 / 62 / 56 | `.top` |
+| layout/page-gutter | 30 / 22 / 14 | `.content` padding |
+| layout/content-max | 1500 | `.content` max-width |
+| control/height · touch-target | 36 · 32 / 40 · 40 / 44 · 44 | buttons, inputs |
+| control/input-font | 12 / 13 / 16 | inputs (16 stops iOS zoom) |
+| breakpoint/min-width | 900 / 640 / 0 | media queries |
+
+| Token | Value |
+|---|---|
+| motion/duration/fast · base · slow | 150 · 200 · 300 ms |
+| motion/toast-visible | 2500 ms |
+| motion/easing/standard | cubic-bezier(0.2, 0, 0, 1) |
+| z/topbar · nav-shade · drawer · dialog · toast | 5 · 40 · 50 · 60 · 70 |
+| border/width/default · selected · priority | 1 · 2 · 4 |
+| focus/ring-width | 3 (colour `border/focus`) |
+
+**Dark mode** is design-ready: every semantic colour has a Dark value. To ship it, add a `[data-theme=dark]` block that redefines the CSS variables. Most colours are already variables; the *inline today* ones need converting first.

@@ -6,6 +6,13 @@ All notable changes to the Matchstick Production System. The format follows
 after the fact, from the commit history.
 
 ## [Unreleased]
+### Added (design and docs — no app change)
+- Figma design 1.7.0: all 30 desktop and 12 mobile screens, with auth modes, loading, empty, error and conflict states, a client editor and an access dialog.
+- Prototype links: every sidebar link, sign-in flows, the Assign task dialog and the client editor. Four flow starting points.
+- Tokens: a Dark mode for colour, plus Typography, Layout (Desktop / Tablet / Mobile), Motion, Elevation and Component collections, and a Tokens reference page.
+- Docs: a user guide by role, a challenges case study, and design management (screen inventory, handoff rules, QA checklist).
+### Fixed
+- Governance names Hari Krishna as design owner; product scope marks calendar colours as built.
 
 ## [1.6.0] — 2026-12-07
 ### Added
