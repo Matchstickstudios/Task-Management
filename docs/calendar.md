@@ -79,7 +79,9 @@ Click any item on the calendar, in the day list or in **Production pipeline** (â
 
 ## 4. Filter and assign in bulk
 
-**Filters** sit above the calendar grid: Person (everyone, me, unassigned or one person), Account, Format, Step and Status (open, overdue, done). They apply to the grid, the day list and the list below.
+**Account tabs** run across the top of the page: All accounts, then one tab per account. Each shows how many items have open steps, and an amber count for overdue ones. Pick a tab to see only that account's plans, calendar and items.
+
+**Filters** sit above the calendar grid: Person (everyone, me, unassigned or one person), Format, Step and Status (open, overdue, done). They apply to the grid, the day list and the list below.
 
 **Items and assignments** is the list under the calendar. Choose this month, upcoming or all dates. Tick items, then:
 - **Assign:** tick one or more steps, pick a person (or Unassigned) and click **Assign**.

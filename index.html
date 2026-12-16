@@ -333,6 +333,14 @@ body.drawer-open{overflow:hidden}
 .pplrow b{display:block;font-size:12.5px}.pplrow small{font-size:10.5px;color:var(--muted)}
 .pplbar{display:flex;gap:8px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:#fcfbf9}.pplcount{margin-left:auto;font-size:11px;color:var(--muted)}
 @media(max-width:760px){.cf select,.cf input{min-width:0;width:100%}.calfilters .cf,.imfilters .cf{flex:1 1 45%}.bulkbar{gap:8px}}
+.accttabs{display:flex;gap:4px;overflow-x:auto;margin:-2px 0 14px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);scrollbar-width:thin}
+.accttab{display:flex;align-items:center;gap:7px;flex:none;border:0;background:none;border-radius:7px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#5e5a54;cursor:pointer;white-space:nowrap}
+.accttab:hover{background:#f7f6f3;color:var(--ink)}
+.accttab i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.accttab em{font-style:normal;font-size:10.5px;font-weight:700;background:#f0efec;color:#625e57;border-radius:9px;padding:1px 7px}
+.accttab b{font-size:10.5px;background:var(--amberbg);color:var(--amber);border-radius:9px;padding:1px 6px}
+.accttab.on{background:var(--ink);color:#fff}.accttab.on em{background:#ffffff26;color:#fff}.accttab.on i{box-shadow:0 0 0 2px #fff}
+.accttab:focus-visible{outline:2px solid var(--ember);outline-offset:1px}
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="mywork"><i class="dot"></i><span>My work</span><em class="navcount" id="myCount" hidden></em></button><button data-view="status"><i class="dot"></i><span>Status board</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
 <button data-view="clients"><i class="dot"></i><span>Account setup</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
@@ -354,7 +362,7 @@ body.drawer-open{overflow:hidden}
 <div class="layout"><div><div class="panel"><div class="panelhead"><div><h2>Account commitments</h2><small>Monthly post volume by brand</small></div><button class="btn" onclick="showView('clients')">Manage accounts</button></div><div class="clientlist" id="overviewClients"></div></div><div class="panel"><div class="panelhead"><div><h2>Production pipeline</h2><small>Current status of all content items</small></div><button class="btn" onclick="showView('workflow')">View pipeline</button></div><div class="workflow" id="pipelineStats"></div></div></div>
 <div><div class="panel"><div class="panelhead"><div><h2>Today's task queue</h2><small id="todayLabel"></small></div><span class="tag amber" id="taskCount">0 tasks</span></div><div class="tasklist" id="todayTasks"></div><div class="formrow"><button class="btn" style="width:100%" onclick="showView('tasks')">View full task queue →</button></div></div><div class="panel"><div class="panelhead"><h2>Upcoming publishing</h2><button class="btn" onclick="showView('calendar')">Calendar →</button></div><div id="upcoming"></div></div></div></div></section>
 <section class="section" id="mywork"><div class="heading"><div><div class="eyebrow">Assigned work</div><h1>My work</h1><p class="sub" id="mySub">Every calendar step assigned to you, with its deadline. Open one for the brief, files and comments.</p></div><div class="calendar-controls"><select id="myWho" onchange="renderMyWork()" aria-label="Whose work"></select></div></div><div class="mystats" id="myStats"></div><div class="panel"><div id="myList"></div></div></section>
-<section class="section" id="calendar"><div class="heading"><div><div class="eyebrow">Publishing schedule</div><h1>Content calendar</h1><p class="sub">Select a date to see its publishing plan and production tasks.</p></div><div class="calendar-controls"><input type="month" id="monthPicker"><button class="btn plan-import" onclick="pickPlan()">⇪ Import plan (PDF)</button><button class="btn primary" onclick="addContentPrompt()">+ Add content</button><input type="file" id="planFile" accept="application/pdf,.pdf" hidden onchange="planChosen(this)"></div></div><div id="planStrip"></div><div class="panel"><div class="panelhead"><div><h2>Batch production scheduler</h2><small>Enter creative quantities by type. The system generates design, revision, approval and post dates.</small></div><span class="tag blue">Auto-schedule</span></div>
+<section class="section" id="calendar"><div class="heading"><div><div class="eyebrow">Publishing schedule</div><h1>Content calendar</h1><p class="sub">Select a date to see its publishing plan and production tasks.</p></div><div class="calendar-controls"><input type="month" id="monthPicker"><button class="btn plan-import" onclick="pickPlan()">⇪ Import plan (PDF)</button><button class="btn primary" onclick="addContentPrompt()">+ Add content</button><input type="file" id="planFile" accept="application/pdf,.pdf" hidden onchange="planChosen(this)"></div></div><nav class="accttabs" id="acctTabs" role="tablist" aria-label="Accounts"></nav><div id="planStrip"></div><div class="panel"><div class="panelhead"><div><h2>Batch production scheduler</h2><small>Enter creative quantities by type. The system generates design, revision, approval and post dates.</small></div><span class="tag blue">Auto-schedule</span></div>
 <div class="fieldgrid">
 <div class="field"><label>Client / account</label><select id="batchClient" onchange="syncBatchCounts()"></select></div>
 <div class="field"><label>Cycle start date</label><input type="date" id="batchStart"></div>
@@ -828,7 +836,7 @@ function renderStatus(){
 }
 
 // ── Accounts, permissions and the shared workspace ───────────────────────
-const VIEW_CONTROLS=['myWho','cfPerson','cfClient','cfFormat','cfStep','cfStatus','bulkRange','monthPicker','taskDate','filterClient','handleSearch','statusClient','statusOwner'];
+const VIEW_CONTROLS=['myWho','cfPerson','cfFormat','cfStep','cfStatus','bulkRange','monthPicker','taskDate','filterClient','handleSearch','statusClient','statusOwner'];
 function applyPermissions(){
  document.body.classList.toggle('is-admin',isAdmin());document.body.classList.toggle('readonly',!canEdit());
  document.querySelectorAll('.nav button[data-view]').forEach(b=>{if(b.dataset.view!=='users')b.hidden=!canView(b.dataset.view)});
@@ -1560,7 +1568,7 @@ function renderPlanStrip(){
  const imp=document.querySelector('.plan-import');if(imp)imp.hidden=!canImportPlans();
  const el=document.getElementById('planStrip');if(!el)return;
  const y=month.getFullYear(),m=month.getMonth(),ms=iso(new Date(y,m,1)),me_=iso(new Date(y,m+1,0));
- const plans=(db.plans||[]).filter(p=>!(p.end<ms||p.start>me_));
+ const plans=(db.plans||[]).filter(p=>!(p.end<ms||p.start>me_)&&(calF.client==='all'||p.clientId===calF.client));
  el.innerHTML=plans.length?`<div class="planstrip">${plans.map(p=>{const c=db.clients.find(x=>x.id===p.clientId),col=c?.color||defaultColor(p.clientId),its=db.items.filter(i=>i.planId===p.id),done=its.filter(i=>i.status==='Published').length;return `<div class="plancard" style="--acc:${col}"><div><b>${esc(clientName(p.clientId))} · ${esc(p.name)}</b><small>${fmtShort(p.start)} – ${fmtShort(p.end)} · ${its.length} pieces · ${done} published</small></div>${canImportPlans()?`<button class="linkbtn" onclick="removePlan('${p.id}')">Remove</button>`:''}</div>`}).join('')}</div>`:'';
 }
 async function removePlan(id){
@@ -1593,7 +1601,7 @@ function evMatch(i,l,ds,today){
  if(calF.status==='overdue'&&(done||!ds||ds>=today))return false;
  return true;
 }
-function filtersActive(){return Object.values(calF).filter(v=>v!=='all').length}
+function filtersActive(){return Object.entries(calF).filter(([k,v])=>k!=='client'&&v!=='all').length}
 function renderCalFilters(){
  const el=document.getElementById('calFilters');if(!el)return;
  if(calF.client!=='all'&&!db.clients.some(c=>c.id===calF.client))calF.client='all';
@@ -1601,11 +1609,20 @@ function renderCalFilters(){
  const sel=(id,key,label,opts)=>`<label class="cf"><span>${label}</span><select id="${id}" onchange="setCalF('${key}',this.value)">${opts}</select></label>`;
  const o=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
  const formats=[...new Set(['Reel','Static','Carousel','Blog',...db.items.map(i=>i.format).filter(Boolean)])];
- el.innerHTML=sel('cfPerson','person','Person',personOptions(calF.person))+sel('cfClient','client','Account',o('all','All accounts')+db.clients.map(c=>o(c.id,c.name)).join(''))+sel('cfFormat','format','Format',o('all','All formats')+formats.map(f=>o(f,f)).join(''))+sel('cfStep','step','Step',o('all','All steps')+MILESTONES.map(l=>o(l,l)).join(''))+sel('cfStatus','status','Status',o('all','Any')+o('open','Open')+o('overdue','Overdue')+o('done','Done'))+(filtersActive()?`<button class="linkbtn" onclick="clearCalF()">Clear filters (${filtersActive()})</button>`:'');
- ['Person','Client','Format','Step','Status'].forEach(k=>{const s=document.getElementById('cf'+k);if(s)s.value=calF[k.toLowerCase()]});
+ renderAcctTabs();
+ el.innerHTML=sel('cfPerson','person','Person',personOptions(calF.person))+sel('cfFormat','format','Format',o('all','All formats')+formats.map(f=>o(f,f)).join(''))+sel('cfStep','step','Step',o('all','All steps')+MILESTONES.map(l=>o(l,l)).join(''))+sel('cfStatus','status','Status',o('all','Any')+o('open','Open')+o('overdue','Overdue')+o('done','Done'))+(filtersActive()?`<button class="linkbtn" onclick="clearCalF()">Clear filters (${filtersActive()})</button>`:'');
+ ['Person','Format','Step','Status'].forEach(k=>{const s=document.getElementById('cf'+k);if(s)s.value=calF[k.toLowerCase()]});
 }
-function setCalF(k,v){calF[k]=v;sessionStorage.setItem('calF',JSON.stringify(calF));bulkSel.clear();renderCalendar();renderBulk()}
-function clearCalF(){Object.keys(calF).forEach(k=>calF[k]='all');setCalF('person','all')}
+function renderAcctTabs(){
+ const el=document.getElementById('acctTabs');if(!el)return;const today=iso(new Date());
+ const open=id=>db.items.filter(i=>(id==='all'||i.clientId===id)&&MILESTONES.some(l=>msDate(i,l)&&!msDone(i,l))).length;
+ const late=id=>db.items.filter(i=>(id==='all'||i.clientId===id)&&MILESTONES.some(l=>msDate(i,l)&&msDate(i,l)<today&&!msDone(i,l))).length;
+ const tab=(id,name,col)=>{const on=calF.client===id,n=open(id),lt=late(id);return `<button type="button" role="tab" aria-selected="${on}" class="accttab${on?' on':''}" style="--acc:${col}" onclick="setCalF('client','${id}')">${id==='all'?'':'<i></i>'}<span>${esc(name)}</span><em>${n}</em>${lt?`<b title="${lt} with overdue steps">${lt}</b>`:''}</button>`};
+ el.innerHTML=tab('all','All accounts','var(--ink)')+db.clients.map(c=>tab(c.id,c.name,c.color||defaultColor(c.id))).join('');
+ el.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function setCalF(k,v){calF[k]=v;if(k==='client'&&v!=='all'){const b=document.getElementById('batchClient');if(b&&[...b.options].some(o=>o.value===v)){b.value=v;syncBatchCounts()}}sessionStorage.setItem('calF',JSON.stringify(calF));bulkSel.clear();renderCalendar();renderBulk();renderPlanStrip()}
+function clearCalF(){Object.keys(calF).forEach(k=>{if(k!=='client')calF[k]='all'});setCalF('person','all')}
 function bulkItems(){
  const today=iso(new Date()),range=document.getElementById('bulkRange')?.value||'month';
  const y=month.getFullYear(),m=month.getMonth(),ms=iso(new Date(y,m,1)),me_=iso(new Date(y,m+1,0));

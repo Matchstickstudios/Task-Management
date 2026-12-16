@@ -9,7 +9,8 @@ after the fact, from the commit history.
 
 ## [1.8.0] — 2026-12-16
 ### Added
-- Calendar filters: person (everyone, me, unassigned or anyone on the team), account, format, step and status. They apply to the grid, the day list and the new item list, and are remembered while the tab is open.
+- Account tabs across the top of the calendar: All accounts plus one tab per account, with open and overdue counts. Picking a tab shows only that account's plans, calendar, day list and items, and preselects it in the batch scheduler.
+- Calendar filters: person (everyone, me, unassigned or anyone on the team), format, step and status. They apply to the grid, the day list and the new item list, and are remembered while the tab is open.
 - Items and assignments list under the calendar: tick items (or tick all shown), then assign any of the four steps to a person, set the status, move every date by a number of days, or delete. This month, upcoming or all dates.
 - Import plan: filter pieces by format, pillar, person or search; tick pieces and assign chosen steps to a person; pick a person for each step on each piece; leave pieces out or bring them back. Re-importing keeps current people unless you change them.
 - Add content: Blog format, post time, status and a person for each step.
