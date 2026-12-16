@@ -1,6 +1,6 @@
 # Content calendar: plans, assignments, comments and email
 
-Version 1.7.0. This guide covers importing a client's content plan, assigning the work, and how people are told about it.
+Version 1.8.0. This guide covers importing a client's content plan, assigning the work, and how people are told about it.
 
 ## 1. One-time setup (admin)
 
@@ -37,15 +37,17 @@ Run these once in Supabase. Open **SQL Editor**, then **New query**.
    - **Account:** matched by name. If no account matches, a new one is created.
    - **Plan name:** taken from the PDF's header.
    - **Days before publishing:** sets the Design, Revision and Approval dates. The defaults are 10, 6 and 3. Post is the publish date.
-   - **Assign every piece to:** the default person for each step.
-   - **The pieces table:** untick pieces you don't want, and fix dates, times or titles. Titles that are cut off in the PDF are highlighted.
+   - **Filters:** show only some pieces by format, pillar, person or a search on code and title.
+   - **Assigning:** tick pieces (the box in the header ticks all shown), tick the steps, pick a person and click **Assign ticked**. You can also pick a person in each step's column on any row. New pieces start with Akhil (Design, Revision), Rohit (Approval) and Dhanush (Post).
+   - **Leaving pieces out:** untick **Import** on a row, or tick rows and click **Leave out ticked**.
+   - **Fixing:** edit dates, times and titles in the table. Titles that are cut off in the PDF are highlighted.
 4. Click **Import plan**. The calendar jumps to the plan's first month.
 
 Each person gets **one** email listing everything assigned to them.
 
 **Importing a revised plan.** Import it again with the same account and plan name. Pieces are matched by their code (01, B1 â€¦).
 - Dates and briefs are updated.
-- Assignees, status and comments are kept.
+- Status and comments are kept. People are kept too, unless you changed them in the preview.
 - A title you fixed by hand is kept when the new PDF still cuts it off.
 
 **What the importer reads.** It reads plans built from the same template as the Harmony Living planner:
@@ -75,7 +77,23 @@ Click any item on the calendar, in the day list or in **Production pipeline** (â
 - **Drive links:** click **+ Drive link** and paste a Google Drive, Docs, Sheets or Slides link. Only `https://` links are accepted. Anyone who already has access to the file in Google can open it.
 - **Comments:** type `@Name` to email a teammate who isn't assigned. Press âŒ˜/Ctrl + Enter to post.
 
-## 4. Who gets an email
+## 4. Filter and assign in bulk
+
+**Filters** sit above the calendar grid: Person (everyone, me, unassigned or one person), Account, Format, Step and Status (open, overdue, done). They apply to the grid, the day list and the list below.
+
+**Items and assignments** is the list under the calendar. Choose this month, upcoming or all dates. Tick items, then:
+- **Assign:** tick one or more steps, pick a person (or Unassigned) and click **Assign**.
+- **Status:** set every ticked item to one status.
+- **Move dates:** move all four dates by a number of days (use a minus number to move earlier).
+- **Delete:** remove the ticked items.
+
+Each person gets one email listing what changed for them.
+
+**Add content** asks for the format (including Blog), post time, status and a person for each step.
+
+**Assign task** (top bar) lets you tick one or more people from a list you can filter by name, role or team. Each ticked person gets their own copy of the task and an email.
+
+## 5. Who gets an email
 
 | Event | Who is emailed |
 |---|---|
@@ -90,7 +108,7 @@ Click any item on the calendar, in the day list or in **Production pipeline** (â
 - Nobody is emailed about their own change.
 - Each email links straight to the item in the app.
 
-## 5. My work
+## 6. My work
 
 **My work** in the sidebar lists every step assigned to you, grouped as:
 - Overdue
@@ -101,9 +119,9 @@ Click any item on the calendar, in the day list or in **Production pipeline** (â
 
 The red number in the sidebar counts open steps due within 7 days. Admins can pick anyone from the menu at the top right to see their list.
 
-In the calendar, **Assigned to me** hides everyone else's work. Steps assigned to you are outlined.
+In the calendar, set **Person** to **Me** to hide everyone else's work. Steps assigned to you are outlined.
 
-## 6. Where the data lives
+## 7. Where the data lives
 
 | Data | Where | Who can read it |
 |---|---|---|

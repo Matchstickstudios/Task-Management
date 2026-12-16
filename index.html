@@ -264,7 +264,7 @@ body.drawer-open{overflow:hidden}
 .mydate{text-align:center;font-size:10px;color:var(--muted);text-transform:uppercase}.mydate b{display:block;font-size:17px;color:var(--ink)}
 .mymain strong{display:block;font-size:12.5px}.mymain small{font-size:10.5px;color:var(--muted)}
 /* Import dialog */
-.dlg.importdlg{width:min(980px,100%)}
+.dlg.importdlg{width:min(1220px,100%)}
 .leadrow,.assignrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .leadrow label,.assignrow label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#5e5a54;font-weight:600}
 .leadrow input{width:80px}.assignrow select{min-width:150px}
@@ -272,7 +272,7 @@ body.drawer-open{overflow:hidden}
 .imtable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px;border-bottom:1px solid var(--line)}
 .imtable td{padding:5px 6px;border-bottom:1px solid #f0eee9}
 .imtable input:not([type=checkbox]){border:1px solid var(--line);border-radius:6px;padding:6px 7px;font:inherit;font-size:12px;width:100%}
-.imtable .imTitle{min-width:240px}.imtable .imTitle.bad{border-color:var(--amber);background:var(--amberbg)}
+.imtable .imTitle{min-width:200px}.imtable .imTime{width:76px;min-width:76px}.imtable .imDate{min-width:128px}.imtable .imTitle.bad{border-color:var(--amber);background:var(--amberbg)}
 .imtable tr.past td{color:var(--muted)}
 .imwarn{margin-top:12px;background:var(--amberbg);color:var(--amber);border-radius:8px;padding:10px 12px;font-size:12px}.imwarn ul{margin:4px 0 0;padding-left:18px}
 .imnote{margin-top:12px;background:#f7f6f3;border-radius:8px;padding:10px 12px;font-size:11.5px;color:#5e5a54;line-height:1.5}
@@ -288,6 +288,51 @@ body.drawer-open{overflow:hidden}
  .event.more{display:none}
  .calendar-controls{flex-wrap:wrap}
 }
+/* ── Filters, bulk assignment and people picker ── */
+.calfilters,.imfilters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:12px 0 4px}
+.cf{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cf select,.cf input{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;font:inherit;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);min-width:120px}
+.cf.grow{flex:1}.cf.grow input{width:100%}
+.calfilters .linkbtn{align-self:center;margin-top:12px}
+.bulkbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.bulkbar.on{border-style:solid;background:#fcfbf9;color:var(--ink)}
+.bulkbar b{font-size:12.5px}
+.bulkgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bulkgrp>span{font-size:11px;color:var(--muted);font-weight:650}
+.bulkgrp select,.bulkgrp input[type=number]{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:12px;background:#fff}
+.bulkgrp input[type=number]{width:64px}
+.stepck{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;border:1px solid var(--line);border-radius:14px;padding:3px 8px;background:#fff;cursor:pointer}
+.stepck input{accent-color:var(--ember);margin:0}
+.bulkgrp button:disabled,.bulkgrp select:disabled,.bulkgrp input:disabled{opacity:.5;cursor:not-allowed}
+.panelhead>select{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;font:inherit;font-size:12px}
+.bulktable{width:100%;border-collapse:collapse;font-size:12px}
+.bulktable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bulktable td{padding:7px 6px;border-bottom:1px solid #f0eee9;vertical-align:middle}
+.bulktable tr.picked td{background:var(--soft)}
+.bulktable input[type=checkbox],.imtable input[type=checkbox]{accent-color:var(--ember);width:15px;height:15px}
+.bulktable .nowrap{white-space:nowrap}.bulktable td small{color:var(--muted);font-size:10px}
+.itemlink{color:var(--ink);padding:0;text-align:left;font-size:12px;font-weight:650}.itemlink:hover{color:var(--ember);text-decoration:underline}
+.bulktable .fmt{display:block}
+.acct{display:inline-block;border-left:3px solid var(--acc);padding-left:6px;white-space:nowrap}
+.who{white-space:nowrap;font-weight:600}.who small{display:block;font-weight:400}
+.who.none{color:#b8b2a8;font-weight:400}.who.late{color:var(--amber)}.who.done{color:var(--green)}
+.imbar{margin-top:8px}
+.imtable tr.out td{opacity:.45}.imtable tr.out td:last-child{opacity:1}
+.imtable tr.picked td{background:var(--soft)}
+.imtable .imWho{border:1px solid var(--line);border-radius:6px;padding:5px 4px;font:inherit;font-size:11.5px;background:#fff;max-width:96px}
+.imtable .pillar{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap}
+.pplpick{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pplpick .pplfilter{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.ppllist{max-height:210px;overflow:auto;padding:4px}
+.pplrow{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer}
+.pplrow:hover{background:#f7f6f3}
+.pplrow[hidden]{display:none}
+.pplrow input{accent-color:var(--ember);width:16px;height:16px;flex:none}
+.dlgbody .field label.pplrow{display:flex;font-size:inherit;margin:0;color:inherit;font-weight:400}.dlgbody .field label.pplrow[hidden]{display:none}
+.dlgbody .field .pplrow input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;border:0;box-shadow:none}
+.pplrow b{display:block;font-size:12.5px}.pplrow small{font-size:10.5px;color:var(--muted)}
+.pplbar{display:flex;gap:8px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:#fcfbf9}.pplcount{margin-left:auto;font-size:11px;color:var(--muted)}
+@media(max-width:760px){.cf select,.cf input{min-width:0;width:100%}.calfilters .cf,.imfilters .cf{flex:1 1 45%}.bulkbar{gap:8px}}
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark"></div><div class="brandtext"><b>Matchstick</b><small>Production system</small></div></div><nav class="nav"><div class="navlabel">Workspace</div><button class="active" data-view="overview"><i class="dot"></i><span>Overview</span></button><button data-view="mywork"><i class="dot"></i><span>My work</span><em class="navcount" id="myCount" hidden></em></button><button data-view="status"><i class="dot"></i><span>Status board</span></button><button data-view="calendar"><i class="dot"></i><span>Content calendar</span></button><button data-view="tasks"><i class="dot"></i><span>Daily task queue</span></button><div class="navlabel">Management</div>
 <button data-view="clients"><i class="dot"></i><span>Account setup</span></button>
 <button data-view="handles"><i class="dot"></i><span>Social handles</span></button>
@@ -309,7 +354,7 @@ body.drawer-open{overflow:hidden}
 <div class="layout"><div><div class="panel"><div class="panelhead"><div><h2>Account commitments</h2><small>Monthly post volume by brand</small></div><button class="btn" onclick="showView('clients')">Manage accounts</button></div><div class="clientlist" id="overviewClients"></div></div><div class="panel"><div class="panelhead"><div><h2>Production pipeline</h2><small>Current status of all content items</small></div><button class="btn" onclick="showView('workflow')">View pipeline</button></div><div class="workflow" id="pipelineStats"></div></div></div>
 <div><div class="panel"><div class="panelhead"><div><h2>Today's task queue</h2><small id="todayLabel"></small></div><span class="tag amber" id="taskCount">0 tasks</span></div><div class="tasklist" id="todayTasks"></div><div class="formrow"><button class="btn" style="width:100%" onclick="showView('tasks')">View full task queue →</button></div></div><div class="panel"><div class="panelhead"><h2>Upcoming publishing</h2><button class="btn" onclick="showView('calendar')">Calendar →</button></div><div id="upcoming"></div></div></div></div></section>
 <section class="section" id="mywork"><div class="heading"><div><div class="eyebrow">Assigned work</div><h1>My work</h1><p class="sub" id="mySub">Every calendar step assigned to you, with its deadline. Open one for the brief, files and comments.</p></div><div class="calendar-controls"><select id="myWho" onchange="renderMyWork()" aria-label="Whose work"></select></div></div><div class="mystats" id="myStats"></div><div class="panel"><div id="myList"></div></div></section>
-<section class="section" id="calendar"><div class="heading"><div><div class="eyebrow">Publishing schedule</div><h1>Content calendar</h1><p class="sub">Select a date to see its publishing plan and production tasks.</p></div><div class="calendar-controls"><select id="calFilter" onchange="renderCalendar()" aria-label="Show"><option value="all">Everyone's work</option><option value="mine">Assigned to me</option></select><input type="month" id="monthPicker"><button class="btn plan-import" onclick="pickPlan()">⇪ Import plan (PDF)</button><button class="btn primary" onclick="addContentPrompt()">+ Add content</button><input type="file" id="planFile" accept="application/pdf,.pdf" hidden onchange="planChosen(this)"></div></div><div id="planStrip"></div><div class="panel"><div class="panelhead"><div><h2>Batch production scheduler</h2><small>Enter creative quantities by type. The system generates design, revision, approval and post dates.</small></div><span class="tag blue">Auto-schedule</span></div>
+<section class="section" id="calendar"><div class="heading"><div><div class="eyebrow">Publishing schedule</div><h1>Content calendar</h1><p class="sub">Select a date to see its publishing plan and production tasks.</p></div><div class="calendar-controls"><input type="month" id="monthPicker"><button class="btn plan-import" onclick="pickPlan()">⇪ Import plan (PDF)</button><button class="btn primary" onclick="addContentPrompt()">+ Add content</button><input type="file" id="planFile" accept="application/pdf,.pdf" hidden onchange="planChosen(this)"></div></div><div id="planStrip"></div><div class="panel"><div class="panelhead"><div><h2>Batch production scheduler</h2><small>Enter creative quantities by type. The system generates design, revision, approval and post dates.</small></div><span class="tag blue">Auto-schedule</span></div>
 <div class="fieldgrid">
 <div class="field"><label>Client / account</label><select id="batchClient" onchange="syncBatchCounts()"></select></div>
 <div class="field"><label>Cycle start date</label><input type="date" id="batchStart"></div>
@@ -320,7 +365,8 @@ body.drawer-open{overflow:hidden}
 <div class="field"><label>Cycle length (days)</label><input type="number" min="1" id="batchDays" value="30"></div>
 <div class="field"><label>First publish date</label><input type="date" id="batchFirstPublish"></div>
 </div><div class="formrow"><button class="btn primary" onclick="scheduleBatch()">Generate production schedule</button><span class="note" id="batchHint">Design → revision → approval → post.</span></div></div>
-<div class="panel"><div class="calendarhead"><div><h2 id="monthTitle">Month</h2><small class="sub">A post appears here when a publish date is assigned.</small></div><div class="monthnav"><button onclick="shiftMonth(-1)">←</button><button onclick="shiftMonth(1)">→</button></div></div><div class="calendar" id="calendarGrid"></div><div class="daytasks" id="selectedDayTasks"></div></div></section>
+<div class="panel"><div class="calendarhead"><div><h2 id="monthTitle">Month</h2><small class="sub">A post appears here when a publish date is assigned.</small></div><div class="monthnav"><button onclick="shiftMonth(-1)">←</button><button onclick="shiftMonth(1)">→</button></div></div><div class="calfilters" id="calFilters"></div><div class="calendar" id="calendarGrid"></div><div class="daytasks" id="selectedDayTasks"></div></div>
+<div class="panel" id="bulkPanel"><div class="panelhead"><div><h2>Items and assignments</h2><small>Tick items, then assign steps to a person, change status, move dates or delete. Uses the filters above the calendar.</small></div><select id="bulkRange" onchange="renderBulk()" aria-label="Which dates"><option value="month">This month</option><option value="upcoming">Upcoming</option><option value="all">All dates</option></select></div><div id="bulkBar"></div><div class="tablewrap"><table class="bulktable"><thead><tr><th><input type="checkbox" id="bulkAll" aria-label="Tick all shown" onchange="bulkTickAll(this.checked)"></th><th>Publish</th><th>Item</th><th>Account</th><th>Design</th><th>Revision</th><th>Approval</th><th>Post</th><th>Status</th></tr></thead><tbody id="bulkRows"></tbody></table></div></div></section>
 <section class="section" id="tasks"><div class="heading"><div><div class="eyebrow">Daily execution</div><h1>Daily task queue</h1><p class="sub">Tasks are generated from content status and publishing dates. Tick them off as work moves forward.</p></div><div class="actions"><button class="btn" onclick="generateTasks(true)">Refresh today's tasks</button></div></div><div class="panel"><div class="panelhead"><div><h2 id="queueTitle">Today's tasks</h2><small>Tasks are grouped by production responsibility.</small></div><input type="date" id="taskDate" style="border:1px solid var(--line);border-radius:6px;padding:7px;font-size:11px"></div><div id="taskQueue"></div></div></section>
 <section class="section" id="clients"><div class="heading"><div><div class="eyebrow">Content setup</div><h1>Account setup</h1><p class="sub">Monthly deliverables, calendar colours, Instagram handles and approved asset folders. Contracts and billing are under Admin → Clients.</p></div><button class="btn primary" onclick="addClient()">+ Add account</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Account</th><th>Type</th><th>Monthly posts</th><th>Static</th><th>Reels</th><th>Carousel</th><th>Blogs / cycle</th><th>Calendar colour</th><th>Instagram</th><th>Approved Drive</th></tr></thead><tbody id="clientTable"></tbody></table></div><p class="note" style="margin-top:12px">Edit quantities and paste links directly into the fields. The five in-house accounts currently have 11 monthly posts; format split is intentionally left blank. Set each account’s calendar colour here. Social Handles and Approved Content read these same saved account links.</p></div></section>
 <section class="section" id="workflow"><div class="heading"><div><div class="eyebrow">Production operations</div><h1>Production pipeline</h1><p class="sub">Every post moves through the same controlled sequence, from brief to live.</p></div><button class="btn primary" onclick="addContentPrompt()">+ Create content item</button></div><div class="panel"><div class="workflow" id="pipelineLarge"></div></div><div class="panel"><div class="panelhead"><div><h2>All content items</h2><small>Update status, owner, due date and publishing date.</small></div><select id="filterClient" onchange="renderContentTable()"><option value="all">All accounts</option></select></div><div class="tablewrap"><table><thead><tr><th>Content</th><th>Account</th><th>Format</th><th>Owner</th><th>Status</th><th>Design</th><th>Revision</th><th>Approval</th><th>Publish date</th><th>Asset / link</th></tr></thead><tbody id="contentTable"></tbody></table></div></div></section>
@@ -581,21 +627,29 @@ function editClient(id,k,v){let c=db.clients.find(x=>x.id===id);if(!c)return;c[k
 function clientName(id){return db.clients.find(c=>c.id===id)?.name||'Unknown account'}
 function renderContentTable(){let f=document.getElementById('filterClient').value;let items=db.items.filter(i=>f==='all'||i.clientId===f);document.getElementById('contentTable').innerHTML=items.map(i=>`<tr><td><div class="titlecell"><button class="openbtn" onclick="openItem('${i.id}')" title="Open details" aria-label="Open details">↗</button><input value="${esc(i.title)}" onchange="editItem('${i.id}','title',this.value)"></div></td><td>${esc(clientName(i.clientId))}</td><td>${esc(i.format)}</td><td><input value="${esc(i.owner||'')}" placeholder="Owner" onchange="editItem('${i.id}','owner',this.value)"></td><td><select onchange="editItem('${i.id}','status',this.value)">${statuses.map(s=>`<option ${s===i.status?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="date" value="${i.designDate||i.dueDate||''}" onchange="editItem('${i.id}','designDate',this.value)"></td><td><input type="date" value="${i.revisionDate||''}" onchange="editItem('${i.id}','revisionDate',this.value)"></td><td><input type="date" value="${i.approvalDate||''}" onchange="editItem('${i.id}','approvalDate',this.value)"></td><td><input type="date" value="${i.publishDate||''}" onchange="editItem('${i.id}','publishDate',this.value)"></td><td><input value="${esc(i.asset||'')}" placeholder="Asset URL" onchange="editItem('${i.id}','asset',this.value)"></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No content items yet. Create the first one.</td></tr>'}
 function editItem(id,k,v){changeItem(id,i=>{i[k]=v;if(k==='designDate')i.dueDate=v},'Content item updated')}
-function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();document.getElementById('monthTitle').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});document.getElementById('monthPicker').value=y+'-'+String(m+1).padStart(2,'0');const mine=document.getElementById('calFilter').value==='mine',meId=myId(),today=iso(new Date());let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');for(let n=0;n<42;n++){let d=new Date(start);d.setDate(start.getDate()+n);let ds=iso(d);const evs=db.items.flatMap(i=>calendarMilestones(i).filter(ms=>ms[1]===ds).map(ms=>({i,l:ms[0]}))).filter(e=>!mine||assigneeOf(e.i,e.l)===meId);const marks=planMarkers(ds);html+=`<div class="day ${d.getMonth()!==m?'muted':''} ${ds===today?'today':''} ${ds===selectedDate?'selected':''}" onclick="selectDay('${ds}')"><div class="daynum">${d.getDate()}</div>${marks.map(k=>`<span class="marker" title="${esc(k.plan)}">${esc(k.label)}</span>`).join('')}${evs.slice(0,3).map(({i,l})=>{const c=db.clients.find(x=>x.id===i.clientId);const col=c?.color||defaultColor(i.clientId);const who=assigneeOf(i,l);const done=msDone(i,l),late=!done&&ds<today;return `<button type="button" class="event${who&&who===meId?' mine':''}${done?' done':''}${late?' late':''}" style="background:${col}22;color:${col};border-left:3px solid ${col}" onclick="event.stopPropagation();openItem('${i.id}')" title="${esc(l+' · '+itemLabel(i)+' · '+clientName(i.clientId)+(who?' · '+memberName(who):''))}">${esc(l)} · ${esc(i.code||clientName(i.clientId))}${i.code?' '+esc(i.title):''}</button>`}).join('')}${evs.length>3?`<span class="event more">+${evs.length-3} more</span>`:''}</div>`}document.getElementById('calendarGrid').innerHTML=html;renderSelectedDay()}
-function selectDay(d){selectedDate=d;renderCalendar()}function renderSelectedDay(){const mine=document.getElementById('calFilter').value==='mine',meId=myId(),today=iso(new Date());const rows=db.items.flatMap(i=>calendarMilestones(i).filter(m=>m[1]===selectedDate).map(m=>({i,l:m[0]}))).filter(e=>!mine||assigneeOf(e.i,e.l)===meId);let tasks=makeTasks(selectedDate);const marks=planMarkers(selectedDate);document.getElementById('selectedDayTasks').innerHTML=`<h3>${parseDate(selectedDate).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h3>`+(marks.length?`<div class="daymarks">${marks.map(k=>`<span class="marker">${esc(k.label)}</span> <small>${esc(k.plan)}</small>`).join('<br>')}</div>`:'')+(rows.length?rows.map(({i,l})=>{const who=assigneeOf(i,l);const done=msDone(i,l);return `<button type="button" class="task taskbtn" onclick="openItem('${i.id}')"><div class="tasktime">${esc(l)}${l==='Post'&&i.time?'<br>'+esc(i.time):''}</div><div><strong>${esc(itemLabel(i))}</strong><small>${esc(clientName(i.clientId))} · ${esc(i.format)} · ${esc(i.status)}${who?' · '+esc(memberName(who)):i.owner?' · '+esc(i.owner):' · Unassigned'}</small></div><span class="tag ${done?'green':selectedDate<today?'amber':''}">${done?'Done':selectedDate<today?'Overdue':esc(l)}</span></button>`}).join(''):'<div class="empty">No content scheduled for this date.</div>')+`<p class="note" style="margin-top:10px">${tasks.length} related production task(s) will appear in the daily queue.</p>`}
+function renderCalendar(){renderCalFilters();let y=month.getFullYear(),m=month.getMonth();document.getElementById('monthTitle').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});document.getElementById('monthPicker').value=y+'-'+String(m+1).padStart(2,'0');const meId=myId(),today=iso(new Date());let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');for(let n=0;n<42;n++){let d=new Date(start);d.setDate(start.getDate()+n);let ds=iso(d);const evs=db.items.flatMap(i=>calendarMilestones(i).filter(ms=>ms[1]===ds).map(ms=>({i,l:ms[0]}))).filter(e=>evMatch(e.i,e.l,ds,today));const marks=planMarkers(ds);html+=`<div class="day ${d.getMonth()!==m?'muted':''} ${ds===today?'today':''} ${ds===selectedDate?'selected':''}" onclick="selectDay('${ds}')"><div class="daynum">${d.getDate()}</div>${marks.map(k=>`<span class="marker" title="${esc(k.plan)}">${esc(k.label)}</span>`).join('')}${evs.slice(0,3).map(({i,l})=>{const c=db.clients.find(x=>x.id===i.clientId);const col=c?.color||defaultColor(i.clientId);const who=assigneeOf(i,l);const done=msDone(i,l),late=!done&&ds<today;return `<button type="button" class="event${who&&who===meId?' mine':''}${done?' done':''}${late?' late':''}" style="background:${col}22;color:${col};border-left:3px solid ${col}" onclick="event.stopPropagation();openItem('${i.id}')" title="${esc(l+' · '+itemLabel(i)+' · '+clientName(i.clientId)+(who?' · '+memberName(who):''))}">${esc(l)} · ${esc(i.code||clientName(i.clientId))}${i.code?' '+esc(i.title):''}</button>`}).join('')}${evs.length>3?`<span class="event more">+${evs.length-3} more</span>`:''}</div>`}document.getElementById('calendarGrid').innerHTML=html;renderSelectedDay()}
+function selectDay(d){selectedDate=d;renderCalendar()}function renderSelectedDay(){const meId=myId(),today=iso(new Date());const rows=db.items.flatMap(i=>calendarMilestones(i).filter(m=>m[1]===selectedDate).map(m=>({i,l:m[0]}))).filter(e=>evMatch(e.i,e.l,selectedDate,today));let tasks=makeTasks(selectedDate);const marks=planMarkers(selectedDate);document.getElementById('selectedDayTasks').innerHTML=`<h3>${parseDate(selectedDate).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h3>`+(marks.length?`<div class="daymarks">${marks.map(k=>`<span class="marker">${esc(k.label)}</span> <small>${esc(k.plan)}</small>`).join('<br>')}</div>`:'')+(rows.length?rows.map(({i,l})=>{const who=assigneeOf(i,l);const done=msDone(i,l);return `<button type="button" class="task taskbtn" onclick="openItem('${i.id}')"><div class="tasktime">${esc(l)}${l==='Post'&&i.time?'<br>'+esc(i.time):''}</div><div><strong>${esc(itemLabel(i))}</strong><small>${esc(clientName(i.clientId))} · ${esc(i.format)} · ${esc(i.status)}${who?' · '+esc(memberName(who)):i.owner?' · '+esc(i.owner):' · Unassigned'}</small></div><span class="tag ${done?'green':selectedDate<today?'amber':''}">${done?'Done':selectedDate<today?'Overdue':esc(l)}</span></button>`}).join(''):'<div class="empty">No content scheduled for this date.</div>')+`<p class="note" style="margin-top:10px">${tasks.length} related production task(s) will appear in the daily queue.</p>`}
 function shiftMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}document.getElementById('monthPicker').onchange=e=>{if(e.target.value){let [y,m]=e.target.value.split('-').map(Number);month=new Date(y,m-1,1);renderCalendar()}};document.getElementById('taskDate').value=iso(new Date());document.getElementById('taskDate').onchange=renderTasks;
 async function addClient(){if(!requireEdit('clients'))return;const v=await dialog({eyebrow:'Account setup',title:'Add account',fields:[{name:'name',label:'Account / brand name',required:true,full:true,placeholder:'e.g. Bloom Cafe'},{name:'type',label:'Type',type:'select',options:['Client','In-house'],value:'Client'},{name:'target',label:'Posts per month',type:'number',value:0}],ok:'Add account'});if(!v)return;if(db.clients.some(c=>c.name.toLowerCase()===v.name.toLowerCase())){toast('An account with that name already exists');return}let id='c_'+Date.now();db.clients.push({id,name:v.name,type:v.type,target:+v.target||0,static:null,reels:null,carousel:null,instagram:'',drive:''});save();toast('Account added')}
 async function addContentPrompt(){if(!requireEdit('calendar','workflow'))return;if(!db.clients.length){toast('Add an account first under Account setup');return}
- const v=await dialog({eyebrow:'Content calendar',title:'Add content item',fields:[
-  {name:'client',label:'Account',type:'select',full:true,options:db.clients.map(c=>({value:c.id,label:c.name}))},
+ const who=[{value:'',label:'Unassigned'},...members.map(m=>({value:m.id,label:m.full_name||m.email}))];
+ const def={Design:memberIdByName('Akhil'),Revision:memberIdByName('Akhil'),Approval:memberIdByName('Rohit'),Post:memberIdByName('Dhanush')};
+ const pre=selectedDate&&selectedDate>=iso(new Date())?selectedDate:'';
+ const v=await dialog({eyebrow:'Content calendar',title:'Add content item',wide:true,fields:[
+  {name:'client',label:'Account',type:'select',options:db.clients.map(c=>({value:c.id,label:c.name})),value:calF.client!=='all'?calF.client:''},
+  {name:'format',label:'Format',type:'select',options:['Reel','Static','Carousel','Blog'],value:'Reel'},
   {name:'title',label:'Content title / working name',required:true,full:true},
-  {name:'format',label:'Format',type:'select',options:['Reel','Static','Carousel'],value:'Reel'},
-  {name:'owner',label:'Owner',type:'select',options:[{value:'',label:'Unassigned'},...TEAM.map(t=>t.name)]},
-  {name:'publish',label:'Publish date',type:'date'},
-  {name:'due',label:'Production due date',type:'date',hint:'Leave empty for 10 days before publishing'}],ok:'Create item'});
+  {name:'publish',label:'Publish date',type:'date',value:pre},
+  {name:'time',label:'Post time',placeholder:'e.g. 7:30 PM'},
+  {name:'due',label:'Design due',type:'date',hint:'Empty: 10 days before publishing. Revision is 6 days before and approval 3 days before.'},
+  {name:'status',label:'Status',type:'select',options:statuses,value:'Brief pending'},
+  ...MILESTONES.map(l=>({name:'as'+l,label:l+' by',type:'select',options:who,value:def[l]}))],ok:'Create item',
+  validate:v=>v.due&&v.publish&&v.due>v.publish?'Design due must be on or before the publish date':''});
  if(!v)return;const c=db.clients.find(x=>x.id===v.client);if(!c)return;
  const pub=v.publish||'',design=v.due||(pub?dateShift(pub,-10):'');
- db.items.push({id:'i_'+Date.now(),clientId:c.id,title:v.title,format:v.format,owner:v.owner,status:'Brief pending',dueDate:design,designDate:design,revisionDate:pub?dateShift(pub,-6):'',approvalDate:pub?dateShift(pub,-3):'',publishDate:pub,asset:''});save();toast('Content item created')}
+ const assign=Object.fromEntries(MILESTONES.filter(l=>v['as'+l]).map(l=>[l,v['as'+l]]));
+ const it={id:'i_'+Date.now(),clientId:c.id,title:v.title,format:v.format,time:v.time,owner:memberName(assign.Design)||'',assign,status:v.status,dueDate:design,designDate:design,revisionDate:pub?dateShift(pub,-6):'',approvalDate:pub?dateShift(pub,-3):'',publishDate:pub,asset:''};
+ db.items.push(it);if(!await save())return;toast('Content item created');notify(itemNotes(null,it),{subject:`New content: ${it.title}`})}
 function generateTasks(force){renderTasks();renderOverview();if(force)toast('Daily task queue refreshed')}
 function saveSettings(){if(!requireEdit('settings'))return;db.settings={masterDrive:document.getElementById('masterDrive').value,planningLink:document.getElementById('planningLink').value,teamLink:document.getElementById('teamLink').value};save();toast('Shared links saved')}
 function renderSettings(){['masterDrive','planningLink','teamLink'].forEach(k=>document.getElementById(k).value=db.settings?.[k]||'')}
@@ -611,23 +665,24 @@ function recommendOwner(dept,taskName=''){
 }
 async function addWorkTask(dept='General'){
  if(!requireEdit(...({'UI/UX':['uiux'],Performance:['performance'],Development:['development']}[dept]||WORK_FEATURES)))return;
- const names=TEAM.map(t=>t.name);
  const fields=[
   {name:'name',label:'Task name / deliverable',required:true,full:true,placeholder:'e.g. Diwali campaign reel'},
   {name:'project',label:'Client / project',value:'Internal',type:'select',options:['Internal',...db.clients.map(c=>c.name)]}];
  if(dept==='General')fields.push({name:'department',label:'Department',type:'select',options:['Strategy','Creative','Performance','Development','UI/UX'],value:'Strategy'});
  fields.push(
-  {name:'owner',label:'Primary owner',type:'select',options:[{value:'',label:'Suggest automatically'},...names]},
+  {name:'owners',label:'Assign to (tick one or more)',type:'people',full:true,options:peopleOptions(),hint:'Nobody ticked: the app suggests an owner. Each ticked person gets their own copy of the task and an email.'},
   {name:'priority',label:'Priority',type:'select',options:['Low','Medium','High','Urgent'],value:'Medium'},
   {name:'deadline',label:'Deadline',type:'date'},
-  {name:'reviewer',label:'Reviewer / approval owner',type:'select',options:[{value:'',label:'None'},...names]},
+  {name:'reviewer',label:'Reviewer / approval owner',type:'select',options:[{value:'',label:'None'},...peopleOptions().map(p=>p.value)]},
   {name:'deliverable',label:'Expected deliverable',full:true,placeholder:'What should be handed over?'});
  const v=await dialog({eyebrow:dept==='General'?'Team workflow':dept,title:'Assign a task',fields,ok:'Assign task',wide:true});
  if(!v)return;
  const department=dept==='General'?v.department:dept;
- const owner=v.owner||recommendOwner(department,v.name);
- db.workTasks.push({id:'w_'+Date.now(),name:v.name,project:v.project,department,owner,support:[],priority:v.priority,startDate:iso(new Date()),deadline:v.deadline,status:'Backlog',dependencies:'',deliverable:v.deliverable,reviewer:v.reviewer,notes:''});
- save();toast('Task added · owner: '+owner);
+ const owners=v.owners.length?v.owners:[recommendOwner(department,v.name)];
+ const made=owners.map((owner,k)=>({id:'w_'+Date.now()+(k?'_'+k:''),name:v.name,project:v.project,department,owner,support:owners.length>1?owners.filter(x=>x!==owner):[],priority:v.priority,startDate:iso(new Date()),deadline:v.deadline,status:'Backlog',dependencies:'',deliverable:v.deliverable,reviewer:v.reviewer,notes:''}));
+ db.workTasks.push(...made);if(!await save())return;
+ toast(owners.length>1?`Task given to ${owners.length} people`:'Task added · owner: '+owners[0]);
+ notify(made.map(t=>({to:memberIdByName(t.owner),kind:'task',itemId:null,subject:`New task: ${t.name}`,body:`${myName()} assigned you "${t.name}" (${t.project} · ${t.department}).\nPriority: ${t.priority}${t.deadline?'\nDeadline: '+fmtLong(t.deadline):''}${t.deliverable?'\nDeliverable: '+t.deliverable:''}${t.reviewer?'\nReviewer: '+t.reviewer:''}`,line:`${t.name} · ${t.priority}${t.deadline?' · due '+fmtShort(t.deadline):''}`})).filter(n=>n.to),{subject:`New task: ${v.name}`});
 }
 function workRows(filter){
  return db.workTasks.filter(t=>!filter||filter(t));
@@ -692,7 +747,7 @@ function renderWeeklyKanban(){
  el.innerHTML=cols.map(([label,states])=>{const ts=tasks.filter(t=>states.includes(t.status));return `<div class="kanban-col"><div class="kanban-head"><span>${label}</span><span class="tag">${ts.length}</span></div>${ts.map(t=>`<div class="kanban-card"><b>${esc(t.name)}</b><small>${esc(t.project||'General')} · ${esc(t.owner||'Unassigned')}<br>${esc(t.deadline||'No deadline')} · ${esc(t.priority||'Medium')}</small><select onchange="editWorkTask('${t.id}','status',this.value)">${TASK_STATUSES.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<div class="empty">No tasks</div>'}</div>`}).join('');
 }
 
-function renderAll(){renderOverview();renderClients();renderHandles();renderApproved();renderSpecialSections();let sel=document.getElementById('filterClient');let old=sel.value;sel.innerHTML='<option value="all">All accounts</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old||'all';renderContentTable();renderPipeline('pipelineLarge');renderCalendar();renderTasks();renderSettings();fillBatchClientOptions();renderWeeklyKanban();renderStatus();renderMyWork();renderPlanStrip();applyPermissions();if(drawerId)renderDrawer()}
+function renderAll(){renderOverview();renderClients();renderHandles();renderApproved();renderSpecialSections();let sel=document.getElementById('filterClient');let old=sel.value;sel.innerHTML='<option value="all">All accounts</option>'+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old||'all';renderContentTable();renderPipeline('pipelineLarge');renderCalendar();renderTasks();renderSettings();fillBatchClientOptions();renderWeeklyKanban();renderStatus();renderMyWork();renderPlanStrip();renderBulk();applyPermissions();if(drawerId)renderDrawer()}
 
 // ── Status board ─────────────────────────────────────────────────────────
 const ITEM_DONE=['Approved / ready','Scheduled','Published'];
@@ -773,7 +828,7 @@ function renderStatus(){
 }
 
 // ── Accounts, permissions and the shared workspace ───────────────────────
-const VIEW_CONTROLS=['myWho','calFilter','monthPicker','taskDate','filterClient','handleSearch','statusClient','statusOwner'];
+const VIEW_CONTROLS=['myWho','cfPerson','cfClient','cfFormat','cfStep','cfStatus','bulkRange','monthPicker','taskDate','filterClient','handleSearch','statusClient','statusOwner'];
 function applyPermissions(){
  document.body.classList.toggle('is-admin',isAdmin());document.body.classList.toggle('readonly',!canEdit());
  document.querySelectorAll('.nav button[data-view]').forEach(b=>{if(b.dataset.view!=='users')b.hidden=!canView(b.dataset.view)});
@@ -1219,6 +1274,7 @@ function msDate(i,l){return l==='Design'?(i.designDate||i.dueDate||''):(i[MS_FIE
 function memberIdByName(n){n=String(n||'').trim().toLowerCase();if(!n)return '';const m=members.find(x=>(x.full_name||'').toLowerCase()===n)||members.find(x=>(x.full_name||'').toLowerCase().split(' ')[0]===n.split(' ')[0]);return m?m.id:''}
 // Older items only have an owner name; it counts as the Design assignee.
 function assigneeOf(i,l){if(i.assign)return i.assign[l]||'';return l==='Design'?memberIdByName(i.owner):''}
+function peopleOptions(){const out=TEAM.map(t=>({value:t.name,label:t.name,hint:t.role+' · '+t.dept}));members.forEach(m=>{const n=m.full_name||m.email;if(n&&!out.some(o=>o.value.toLowerCase()===n.toLowerCase()||o.value.toLowerCase()===n.toLowerCase().split(' ')[0]))out.push({value:n,label:n,hint:(ROLE_LABEL[m.role]||'')+' · '+m.email})});return out}
 function memberName(id){const m=members.find(x=>x.id===id);return m?(m.full_name||m.email):''}
 function myId(){if(CLOUD)return me?.id||'';const w=document.getElementById('myWho');return (w&&w.value)||members[0]?.id||''}
 function myName(){return CLOUD?(me?.full_name||me?.email||'A teammate'):(memberName(myId())||'A teammate')}
@@ -1261,7 +1317,7 @@ async function notify(list,{subject}={}){
  if(!CLOUD||!me||!list.length)return;
  const by={};list.forEach(n=>{if(n.to&&n.to!==me.id&&!n.to.startsWith('team:'))(by[n.to]=by[n.to]||[]).push(n)});
  const rows=Object.entries(by).map(([to,ns])=>ns.length===1
-  ?{recipient_id:to,kind:ns[0].kind,item_id:ns[0].itemId,subject:ns[0].subject.slice(0,200),body:ns[0].body.slice(0,5900),link:APP_URL+'#item='+ns[0].itemId}
+  ?{recipient_id:to,kind:ns[0].kind,item_id:ns[0].itemId,subject:ns[0].subject.slice(0,200),body:ns[0].body.slice(0,5900),link:APP_URL+(ns[0].itemId?'#item='+ns[0].itemId:'#mywork')}
   :{recipient_id:to,kind:'batch',item_id:null,subject:(subject||`${ns.length} calendar updates from ${myName()}`).slice(0,200),body:(`${myName()} made these changes for you:\n\n`+ns.map(n=>'• '+n.line).join('\n')+'\n\nOpen My work to see every deadline.').slice(0,5900),link:APP_URL+'#mywork'});
  if(!rows.length)return;
  const {data,error}=await sb.from('notifications').insert(rows).select('email_status');
@@ -1406,49 +1462,75 @@ async function planChosen(input){
  openImport(plan,file.name);
 }
 function openImport(plan,fileName){
- const shade=document.createElement('div');shade.className='dlgshade';
+ const shade=document.createElement('div');shade.className='dlgshade importshade';
  const match=db.clients.find(c=>c.name.toLowerCase()===plan.client.toLowerCase())||db.clients.find(c=>plan.client&&(c.name.toLowerCase().includes(plan.client.toLowerCase())||plan.client.toLowerCase().includes(c.name.toLowerCase())));
  const defaults={Design:memberIdByName('Akhil'),Revision:memberIdByName('Akhil'),Approval:memberIdByName('Rohit'),Post:memberIdByName('Dhanush')};
- const mopts=cur=>`<option value="">Unassigned</option>`+members.map(m=>`<option value="${m.id}"${m.id===cur?' selected':''}>${esc(m.full_name||m.email)}</option>`).join('');
  const fmtD=d=>parseDate(d)?.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})||'';
- shade.innerHTML=`<form class="dlg wide importdlg" role="dialog" aria-modal="true" novalidate><div class="dlghead"><div class="eyebrow">Import plan · ${esc(fileName)}</div><h2>${esc(plan.client||'Content plan')}${plan.name?' · '+esc(plan.name):''}</h2><p class="dlgtext">${plan.pieces.length} pieces${plan.start?' · '+fmtD(plan.start)+' to '+fmtD(plan.end||plan.pieces[plan.pieces.length-1].date):''}${plan.markers.length?' · '+plan.markers.length+' review and holiday markers':''}. Check the details, then import. Each piece gets Design, Revision, Approval and Post dates.</p></div>
+ const rows=plan.pieces.map(p=>({p,include:true,tick:false,touched:false,assign:{...defaults},title:p.title,date:p.date,time:p.time||''}));
+ const formats=[...new Set(plan.pieces.map(p=>p.format))],pillars=[...new Set(plan.pieces.map(p=>p.pillar).filter(Boolean))];
+ const f={format:'all',pillar:'all',person:'all',show:'all',q:''};
+ const o=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+ shade.innerHTML=`<form class="dlg wide importdlg" role="dialog" aria-modal="true" novalidate><div class="dlghead"><div class="eyebrow">Import plan · ${esc(fileName)}</div><h2>${esc(plan.client||'Content plan')}${plan.name?' · '+esc(plan.name):''}</h2><p class="dlgtext">${plan.pieces.length} pieces${plan.start?' · '+fmtD(plan.start)+' to '+fmtD(plan.end||plan.pieces[plan.pieces.length-1].date):''}${plan.markers.length?' · '+plan.markers.length+' review and holiday markers':''}. Filter the list, tick pieces and assign each step to a person. Untick "Import" to leave a piece out.</p></div>
  <div class="dlgbody"><div class="fieldgrid">
   <div class="field"><label for="imClient">Account</label><select id="imClient">${match?'':`<option value="__new">+ New account: ${esc(plan.client||'Untitled')}</option>`}${db.clients.map(c=>`<option value="${c.id}"${c===match?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
   <div class="field"><label for="imName">Plan name</label><input id="imName" value="${esc(plan.name||fileName.replace(/\.pdf$/i,''))}"></div>
   <div class="field full"><label>Days before publishing</label><div class="leadrow"><label>Design <input type="number" min="0" id="imLeadDesign" value="10"></label><label>Revision <input type="number" min="0" id="imLeadRevision" value="6"></label><label>Approval <input type="number" min="0" id="imLeadApproval" value="3"></label><span class="hint">Post is the publish date.</span></div></div>
-  <div class="field full"><label>Assign every piece to</label><div class="assignrow">${MILESTONES.map(l=>`<label>${l}<select id="imAs${l}">${mopts(defaults[l])}</select></label>`).join('')}</div><small class="hint">Change one piece at a time later from its details. Each person gets one email listing their work.</small></div>
  </div>
  <div class="imnote" id="imExisting" hidden></div>
  ${plan.warnings.length?`<div class="imwarn"><b>Check before importing</b><ul>${plan.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:''}
- <div class="tablewrap"><table class="imtable"><thead><tr><th><input type="checkbox" id="imAll" checked aria-label="Import all"></th><th>Code</th><th>Publish</th><th>Time</th><th>Format</th><th>Title</th><th>Pillar</th><th>Brief</th></tr></thead><tbody>${plan.pieces.map((p,k)=>`<tr${p.date<iso(new Date())?' class="past"':''}><td><input type="checkbox" data-k="${k}" class="imPick" checked aria-label="Import ${esc(p.code)}"></td><td><b>${esc(p.code)}</b></td><td><input type="date" data-k="${k}" class="imDate" value="${p.date}"></td><td><input class="imTime" data-k="${k}" value="${esc(p.time||'')}" size="7"></td><td>${esc(p.format)}</td><td><input class="imTitle${p.truncated?' bad':''}" data-k="${k}" value="${esc(p.title)}"></td><td>${esc(p.pillar||'')}</td><td>${p.brief?'<span class="tag green">Yes</span>':'<span class="tag">No</span>'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="imfilters"><label class="cf"><span>Format</span><select id="imfFormat">${o('all','All')+formats.map(x=>o(x,x)).join('')}</select></label><label class="cf"><span>Pillar</span><select id="imfPillar">${o('all','All')+pillars.map(x=>o(x,x)).join('')}</select></label><label class="cf"><span>Person</span><select id="imfPerson">${o('all','Anyone')+o('none','Has an unassigned step')+members.map(m=>o(m.id,m.full_name||m.email)).join('')}</select></label><label class="cf"><span>Show</span><select id="imfShow">${o('all','All pieces')+o('in','Importing')+o('out','Left out')}</select></label><label class="cf grow"><span>Search</span><input type="search" id="imfQ" placeholder="Code or title"></label></div>
+ <div class="bulkbar on imbar"><b id="imTicked">0 ticked</b><div class="bulkgrp"><span>Assign</span>${MILESTONES.map(l=>`<label class="stepck"><input type="checkbox" class="imStep" value="${l}"${l==='Design'?' checked':''}>${l}</label>`).join('')}<span>to</span><select id="imPerson">${o('none','Unassigned')+members.map(m=>o(m.id,m.full_name||m.email)).join('')}</select><button type="button" class="btn primary mini" id="imApply">Assign ticked</button></div><div class="bulkgrp"><button type="button" class="btn mini" id="imOut">Leave out ticked</button><button type="button" class="btn mini" id="imIn">Import ticked</button></div></div>
+ <div class="tablewrap"><table class="imtable"><thead><tr><th><input type="checkbox" id="imAll" aria-label="Tick all shown"></th><th>Code</th><th>Publish</th><th>Time</th><th>Format</th><th>Title</th>${MILESTONES.map(l=>`<th>${l}</th>`).join('')}<th>Brief</th><th>Import</th></tr></thead><tbody id="imRows"></tbody></table></div>
  ${plan.markers.length?`<div class="immarks"><b>Markers</b> ${plan.markers.map(k=>`<span class="marker">${esc(k.label)} · ${fmtD(k.date)}</span>`).join(' ')}</div>`:''}
  ${plan.notes.length?`<div class="imnote">${plan.notes.map(esc).join('<br>')}</div>`:''}
  </div><p class="dlgerr"></p><div class="dlgfoot"><span class="imcount" id="imCount"></span><button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn primary">Import plan</button></div></form>`;
  const form=shade.querySelector('form'),q=s=>form.querySelector(s),qa=s=>[...form.querySelectorAll(s)];
  const close=()=>{document.removeEventListener('keydown',onKey,true);dlgOpen=null;shade.classList.remove('show');setTimeout(()=>shade.remove(),150)};
- const onKey=e=>{if(e.key==='Escape'&&!document.querySelector('.dlgshade:not(.importshade)')){e.stopPropagation();close()}};
+ const onKey=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
  const existing=()=>{const cid=q('#imClient').value,nm=q('#imName').value.trim().toLowerCase();return (db.plans||[]).find(p=>p.clientId===cid&&p.name.toLowerCase()===nm)};
- const refresh=()=>{const n=qa('.imPick').filter(x=>x.checked).length,ex=existing();q('#imCount').textContent=n+' of '+plan.pieces.length+' pieces';
-  const box=q('#imExisting');if(ex){const have=db.items.filter(i=>i.planId===ex.id);const upd=plan.pieces.filter((p,k)=>qa('.imPick')[k].checked&&have.some(i=>i.code===p.code)).length;box.hidden=false;box.innerHTML=`<b>This plan is already on the calendar.</b> Importing updates it: ${upd} piece(s) get new dates, titles and briefs, ${n-upd} are added. Assignees, status and comments are kept.`}else box.hidden=true};
- shade.classList.add('importshade');
- q('#imAll').onchange=e=>{qa('.imPick').forEach(x=>x.checked=e.target.checked);refresh()};
- qa('.imPick').forEach(x=>x.onchange=refresh);q('#imClient').onchange=refresh;q('#imName').oninput=refresh;
+ // Pieces already on the calendar start with the people they have now.
+ const syncExisting=()=>{const ex=existing();rows.forEach(r=>{if(r.touched)return;const it=ex&&db.items.find(i=>i.planId===ex.id&&i.code===r.p.code);r.assign=it?Object.fromEntries(MILESTONES.map(l=>[l,assigneeOf(it,l)])):{...defaults}})};
+ const visible=r=>(f.format==='all'||r.p.format===f.format)&&(f.pillar==='all'||r.p.pillar===f.pillar)&&(f.show==='all'||(f.show==='in')===r.include)&&(f.person==='all'||(f.person==='none'?MILESTONES.some(l=>!r.assign[l]):MILESTONES.some(l=>r.assign[l]===f.person)))&&(!f.q||(r.p.code+' '+r.title).toLowerCase().includes(f.q.toLowerCase()));
+ const pick=(k,l)=>`<select class="imWho" data-k="${k}" data-l="${l}" aria-label="${l}">${o('','—')+members.map(m=>`<option value="${m.id}"${m.id===rows[k].assign[l]?' selected':''}>${esc((m.full_name||m.email).split(' ')[0])}</option>`).join('')}</select>`;
+ const draw=()=>{
+  const vis=rows.map((r,k)=>[r,k]).filter(([r])=>visible(r));
+  q('#imRows').innerHTML=vis.map(([r,k])=>`<tr class="${r.include?'':'out'}${r.tick?' picked':''}${r.date<iso(new Date())?' past':''}"><td><input type="checkbox" class="imTick" data-k="${k}"${r.tick?' checked':''} aria-label="Tick ${esc(r.p.code)}"></td><td><b>${esc(r.p.code)}</b>${r.p.pillar?`<small class="pillar">${esc(r.p.pillar)}</small>`:''}</td><td><input type="date" data-k="${k}" class="imDate" value="${r.date}"></td><td><input class="imTime" data-k="${k}" value="${esc(r.time)}" size="7"></td><td>${esc(r.p.format)}</td><td><input class="imTitle${/…$/.test(r.title)?' bad':''}" data-k="${k}" value="${esc(r.title)}"></td>${MILESTONES.map(l=>`<td>${pick(k,l)}</td>`).join('')}<td>${r.p.brief?'<span class="tag green">Yes</span>':'<span class="tag">No</span>'}</td><td><input type="checkbox" class="imInc" data-k="${k}"${r.include?' checked':''} aria-label="Import ${esc(r.p.code)}"></td></tr>`).join('')||'<tr><td colspan="13" class="empty">No pieces match the filters.</td></tr>';
+  const ticked=rows.filter(r=>r.tick).length,tv=vis.filter(([r])=>r.tick).length,all=q('#imAll');all.checked=!!vis.length&&tv===vis.length;all.indeterminate=tv>0&&tv<vis.length;
+  q('#imTicked').textContent=ticked+' ticked';['#imApply','#imOut','#imIn'].forEach(s=>q(s).disabled=!ticked);
+  const n=rows.filter(r=>r.include).length,ex=existing();q('#imCount').textContent=n+' of '+rows.length+' pieces will be imported';
+  const box=q('#imExisting');if(ex){const have=db.items.filter(i=>i.planId===ex.id);const upd=rows.filter(r=>r.include&&have.some(i=>i.code===r.p.code)).length;box.hidden=false;box.innerHTML=`<b>This plan is already on the calendar.</b> Importing updates it: ${upd} piece(s) get new dates, titles and briefs, ${n-upd} are added. Status and comments are kept, and so are people unless you change them here.`}else box.hidden=true;
+ };
+ const body=q('#imRows');
+ body.addEventListener('change',e=>{const t=e.target,k=+t.dataset.k,r=rows[k];if(!r)return;
+  if(t.classList.contains('imTick'))r.tick=t.checked;
+  else if(t.classList.contains('imInc'))r.include=t.checked;
+  else if(t.classList.contains('imWho')){r.assign[t.dataset.l]=t.value;r.touched=true;return}
+  else if(t.classList.contains('imDate'))r.date=t.value;
+  else if(t.classList.contains('imTime'))r.time=t.value.trim();
+  else if(t.classList.contains('imTitle')){r.title=t.value.trim()||r.p.title;t.classList.toggle('bad',/…$/.test(r.title));return}
+  draw()});
+ q('#imAll').onchange=e=>{rows.forEach(r=>{if(visible(r))r.tick=e.target.checked});draw()};
+ q('#imApply').onclick=()=>{const steps=qa('.imStep:checked').map(x=>x.value),who=q('#imPerson').value;if(!steps.length){shade.querySelector('.dlgerr').textContent='Tick at least one step to assign';return}shade.querySelector('.dlgerr').textContent='';const ticked=rows.filter(r=>r.tick);ticked.forEach(r=>{steps.forEach(l=>r.assign[l]=who==='none'?'':who);r.touched=true});toast(`${steps.join(', ')} on ${ticked.length} piece(s) → ${who==='none'?'unassigned':memberName(who)}`);draw()};
+ q('#imOut').onclick=()=>{rows.forEach(r=>{if(r.tick)r.include=false});draw()};
+ q('#imIn').onclick=()=>{rows.forEach(r=>{if(r.tick)r.include=true});draw()};
+ [['#imfFormat','format'],['#imfPillar','pillar'],['#imfPerson','person'],['#imfShow','show']].forEach(([s,k])=>q(s).onchange=e=>{f[k]=e.target.value;draw()});
+ q('#imfQ').oninput=e=>{f.q=e.target.value.trim();draw()};
+ q('#imClient').onchange=()=>{syncExisting();draw()};q('#imName').oninput=()=>{syncExisting();draw()};
  shade.querySelector('[data-x]').onclick=close;shade.addEventListener('mousedown',e=>{if(e.target===shade)close()});
  form.onsubmit=async e=>{e.preventDefault();const err=shade.querySelector('.dlgerr');err.textContent='';
-  const picks=qa('.imPick').filter(x=>x.checked).map(x=>+x.dataset.k);if(!picks.length){err.textContent='Pick at least one piece';return}
+  const chosen=rows.filter(r=>r.include);if(!chosen.length){err.textContent='Every piece is left out. Tick "Import" on at least one.';return}
   const name=q('#imName').value.trim();if(!name){err.textContent='Give the plan a name';return}
-  const pieces=picks.map(k=>({...plan.pieces[k],date:qa('.imDate')[k].value,time:qa('.imTime')[k].value.trim(),title:qa('.imTitle')[k].value.trim()||plan.pieces[k].title}));
-  if(pieces.some(p=>!p.date)){err.textContent='Every picked piece needs a publish date';return}
+  if(chosen.some(r=>!r.date)){err.textContent='Every imported piece needs a publish date';return}
+  const pieces=chosen.map(r=>({...r.p,date:r.date,time:r.time,title:r.title,assign:{...r.assign},assignTouched:r.touched}));
   const lead={Design:+q('#imLeadDesign').value||0,Revision:+q('#imLeadRevision').value||0,Approval:+q('#imLeadApproval').value||0};
-  const assign={};MILESTONES.forEach(l=>{const v=q('#imAs'+l).value;if(v)assign[l]=v});
   const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Importing…';
-  const ok=await importPlan(plan,{clientId:q('#imClient').value,name,pieces,lead,assign,fileName});
+  const ok=await importPlan(plan,{clientId:q('#imClient').value,name,pieces,lead,fileName});
   btn.disabled=false;btn.textContent='Import plan';if(ok)close();
  };
- dlgOpen=close;document.addEventListener('keydown',onKey,true);document.body.appendChild(shade);requestAnimationFrame(()=>shade.classList.add('show'));refresh();
- setTimeout(()=>q('#imClient').focus(),30);
+ dlgOpen=close;document.addEventListener('keydown',onKey,true);document.body.appendChild(shade);requestAnimationFrame(()=>shade.classList.add('show'));
+ syncExisting();draw();setTimeout(()=>q('#imClient').focus(),30);
 }
-async function importPlan(plan,{clientId,name,pieces,lead,assign,fileName}){
+async function importPlan(plan,{clientId,name,pieces,lead,fileName}){
  if(!canImportPlans()){toast('Only admins can import plans');return false}
  let c=db.clients.find(x=>x.id===clientId);
  if(!c){c={id:'c_'+Date.now(),name:plan.client||name,type:'Client',target:0,static:null,reels:null,carousel:null,instagram:'',drive:''};db.clients.push(c);c.color=defaultColor(c.id)}
@@ -1462,7 +1544,8 @@ async function importPlan(plan,{clientId,name,pieces,lead,assign,fileName}){
   const ds={designDate:dateShift(x.date,-lead.Design),revisionDate:dateShift(x.date,-lead.Revision),approvalDate:dateShift(x.date,-lead.Approval),publishDate:x.date};
   let i=db.items.find(it=>it.planId===p.id&&it.code===x.code);
   const before=i?JSON.parse(JSON.stringify(i)):null;
-  if(i){Object.assign(i,{title:/…$/.test(x.title)&&i.title?i.title:x.title,format:x.format,pillar:x.pillar||'',time:x.time||'',brief:x.brief||i.brief||null,...ds,dueDate:ds.designDate});updated++}
+  const assign=Object.fromEntries(MILESTONES.filter(l=>x.assign?.[l]).map(l=>[l,x.assign[l]]));
+  if(i){if(x.assignTouched){i.assign={...assign};i.owner=memberName(assign.Design)||''}Object.assign(i,{title:/…$/.test(x.title)&&i.title?i.title:x.title,format:x.format,pillar:x.pillar||'',time:x.time||'',brief:x.brief||i.brief||null,...ds,dueDate:ds.designDate});updated++}
   else{i={id:'i_'+stamp+'_'+k,clientId:c.id,planId:p.id,code:x.code,title:x.title,format:x.format,pillar:x.pillar||'',time:x.time||'',brief:x.brief||null,owner:memberName(assign.Design)||'',assign:{...assign},status:'Brief pending',dueDate:ds.designDate,...ds,asset:'',cycleStart:p.start,cycleDays:Math.round((parseDate(p.end)-parseDate(p.start))/864e5)+1};db.items.push(i);added++}
   notes.push(...itemNotes(before,i));
  });
@@ -1489,6 +1572,93 @@ async function removePlan(id){
  if(!await save())return;toast('Plan removed');
  notify(gone.flatMap(g=>[...new Set(MILESTONES.map(l=>assigneeOf(g,l)).filter(Boolean))].map(to=>note(to,'removed',g,`Removed: ${itemLabel(g)}`,`${myName()} removed the plan "${p.name}", so "${g.title}" is off your list.`,`${itemLabel(g)} was removed`))),{subject:`Plan removed: ${clientName(p.clientId)} · ${p.name}`});
 }
+
+
+// ── Calendar filters and bulk assignment ──
+let calF={person:'all',client:'all',format:'all',step:'all',status:'all'};
+try{Object.assign(calF,JSON.parse(sessionStorage.getItem('calF')||'{}'))}catch(e){}
+const bulkSel=new Set();let bulkSteps=['Design'],bulkPerson='';
+function personOptions(cur,{everyone=true}={}){return (everyone?`<option value="all">Everyone</option><option value="me">Me</option>`:'')+`<option value="none">Unassigned</option>`+members.map(m=>`<option value="${m.id}"${m.id===cur?' selected':''}>${esc(m.full_name||m.email)}</option>`).join('')}
+function evMatch(i,l,ds,today){
+ if(calF.client!=='all'&&i.clientId!==calF.client)return false;
+ if(calF.format!=='all'&&i.format!==calF.format)return false;
+ if(calF.step!=='all'&&l!==calF.step)return false;
+ const who=assigneeOf(i,l);
+ if(calF.person==='me'&&who!==myId())return false;
+ if(calF.person==='none'&&who)return false;
+ if(!['all','me','none'].includes(calF.person)&&who!==calF.person)return false;
+ const done=msDone(i,l);
+ if(calF.status==='open'&&done)return false;
+ if(calF.status==='done'&&!done)return false;
+ if(calF.status==='overdue'&&(done||!ds||ds>=today))return false;
+ return true;
+}
+function filtersActive(){return Object.values(calF).filter(v=>v!=='all').length}
+function renderCalFilters(){
+ const el=document.getElementById('calFilters');if(!el)return;
+ if(calF.client!=='all'&&!db.clients.some(c=>c.id===calF.client))calF.client='all';
+ if(!['all','me','none'].includes(calF.person)&&!members.some(m=>m.id===calF.person))calF.person='all';
+ const sel=(id,key,label,opts)=>`<label class="cf"><span>${label}</span><select id="${id}" onchange="setCalF('${key}',this.value)">${opts}</select></label>`;
+ const o=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+ const formats=[...new Set(['Reel','Static','Carousel','Blog',...db.items.map(i=>i.format).filter(Boolean)])];
+ el.innerHTML=sel('cfPerson','person','Person',personOptions(calF.person))+sel('cfClient','client','Account',o('all','All accounts')+db.clients.map(c=>o(c.id,c.name)).join(''))+sel('cfFormat','format','Format',o('all','All formats')+formats.map(f=>o(f,f)).join(''))+sel('cfStep','step','Step',o('all','All steps')+MILESTONES.map(l=>o(l,l)).join(''))+sel('cfStatus','status','Status',o('all','Any')+o('open','Open')+o('overdue','Overdue')+o('done','Done'))+(filtersActive()?`<button class="linkbtn" onclick="clearCalF()">Clear filters (${filtersActive()})</button>`:'');
+ ['Person','Client','Format','Step','Status'].forEach(k=>{const s=document.getElementById('cf'+k);if(s)s.value=calF[k.toLowerCase()]});
+}
+function setCalF(k,v){calF[k]=v;sessionStorage.setItem('calF',JSON.stringify(calF));bulkSel.clear();renderCalendar();renderBulk()}
+function clearCalF(){Object.keys(calF).forEach(k=>calF[k]='all');setCalF('person','all')}
+function bulkItems(){
+ const today=iso(new Date()),range=document.getElementById('bulkRange')?.value||'month';
+ const y=month.getFullYear(),m=month.getMonth(),ms=iso(new Date(y,m,1)),me_=iso(new Date(y,m+1,0));
+ return db.items.filter(i=>{
+  const steps=MILESTONES.filter(l=>msDate(i,l));
+  if(range==='month'&&!steps.some(l=>msDate(i,l)>=ms&&msDate(i,l)<=me_))return false;
+  if(range==='upcoming'&&!((i.publishDate||'')>=today))return false;
+  return (steps.length?steps:MILESTONES).some(l=>evMatch(i,l,msDate(i,l),today));
+ }).sort((a,b)=>(a.publishDate||'9').localeCompare(b.publishDate||'9')||(a.code||'').localeCompare(b.code||''));
+}
+function renderBulk(){
+ const body=document.getElementById('bulkRows');if(!body)return;
+ const items=bulkItems(),ids=new Set(items.map(i=>i.id)),today=iso(new Date()),can=canEditItems();
+ [...bulkSel].forEach(id=>{if(!db.items.some(i=>i.id===id))bulkSel.delete(id)});
+ const shown=items.filter(i=>bulkSel.has(i.id)).length;
+ const all=document.getElementById('bulkAll');all.checked=!!items.length&&shown===items.length;all.indeterminate=shown>0&&shown<items.length;all.disabled=!can;
+ body.innerHTML=items.map(i=>{const c=db.clients.find(x=>x.id===i.clientId),col=c?.color||defaultColor(i.clientId);return `<tr class="${bulkSel.has(i.id)?'picked':''}"><td><input type="checkbox" aria-label="Tick ${esc(itemLabel(i))}" ${bulkSel.has(i.id)?'checked':''} ${can?'':'disabled'} onchange="bulkTick('${i.id}',this.checked)"></td><td class="nowrap">${i.publishDate?fmtShort(i.publishDate):'—'}${i.time?'<small> '+esc(i.time)+'</small>':''}</td><td><button class="linkbtn itemlink" onclick="openItem('${i.id}')">${esc(itemLabel(i))}</button><small class="fmt">${esc(i.format||'')}</small></td><td><span class="acct" style="--acc:${col}">${esc(clientName(i.clientId))}</span></td>${MILESTONES.map(l=>{const w=assigneeOf(i,l),d=msDate(i,l),done=msDone(i,l);return `<td class="who${w?'':' none'}${!done&&d&&d<today?' late':''}${done?' done':''}" title="${esc(l+': '+(d?fmtLong(d):'no date')+(w?' · '+memberName(w):' · unassigned'))}">${w?esc((memberName(w)||'?').split(' ')[0]):'—'}<small>${d?fmtShort(d).replace(/^\w+, /,''):''}</small></td>`}).join('')}<td><span class="tag">${esc(i.status)}</span></td></tr>`}).join('')||`<tr><td colspan="9" class="empty">No items match. ${filtersActive()?'Try clearing the filters.':'Import a plan or add content.'}</td></tr>`;
+ const n=bulkSel.size,dis=n&&can?'':' disabled';
+ document.getElementById('bulkBar').innerHTML=can?`<div class="bulkbar${n?' on':''}"><b>${n} ticked</b>${n&&n!==shown?` <small>(${n-shown} not shown)</small>`:''}
+  <div class="bulkgrp"><span>Assign</span>${MILESTONES.map(l=>`<label class="stepck"><input type="checkbox" class="bkStep" value="${l}" onchange="bulkSteps=[...document.querySelectorAll('.bkStep:checked')].map(x=>x.value)"${bulkSteps.includes(l)?' checked':''}${dis}>${l}</label>`).join('')}<span>to</span><select id="bkPerson" onchange="bulkPerson=this.value"${dis}>${personOptions('',{everyone:false})}</select><button class="btn primary mini" onclick="bulkApply('assign')"${dis}>Assign</button></div>
+  <div class="bulkgrp"><span>Status</span><select id="bkStatus"${dis}>${statuses.map(s=>`<option>${s}</option>`).join('')}</select><button class="btn mini" onclick="bulkApply('status')"${dis}>Set</button></div>
+  <div class="bulkgrp"><span>Move dates</span><input type="number" id="bkDays" value="1" step="1" aria-label="Days to move"${dis}><span>days</span><button class="btn mini" onclick="bulkApply('move')"${dis}>Move</button></div>
+  <button class="btn mini ghostdanger" onclick="bulkApply('delete')"${dis}>Delete</button>${n?'<button class="linkbtn" onclick="bulkSel.clear();renderBulk()">Untick all</button>':''}</div>`:'';
+ const p=document.getElementById('bkPerson');if(p){if(!bulkPerson||![...p.options].some(o=>o.value===bulkPerson))bulkPerson=members[0]?.id||'none';p.value=bulkPerson}
+}
+function bulkTick(id,on){on?bulkSel.add(id):bulkSel.delete(id);renderBulk()}
+function bulkTickAll(on){bulkItems().forEach(i=>on?bulkSel.add(i.id):bulkSel.delete(i.id));renderBulk()}
+async function bulkApply(kind){
+ if(!requireEdit('calendar','workflow'))return;
+ const items=db.items.filter(i=>bulkSel.has(i.id));if(!items.length)return;
+ const before=new Map(items.map(i=>[i.id,JSON.parse(JSON.stringify(i))]));let msg='',subject='';
+ if(kind==='assign'){
+  const steps=[...document.querySelectorAll('.bkStep:checked')].map(x=>x.value),who=document.getElementById('bkPerson').value,to=who==='none'?'':who;
+  if(!steps.length){toast('Tick at least one step');return}
+  items.forEach(i=>{if(!i.assign){i.assign={};const o=memberIdByName(i.owner);if(o)i.assign.Design=o}steps.forEach(l=>i.assign[l]=to);if(steps.includes('Design'))i.owner=memberName(to)});
+  msg=`${steps.join(', ')} on ${items.length} item(s) ${to?'assigned to '+memberName(to):'unassigned'}`;subject=`New work from ${myName()}`;
+ }else if(kind==='status'){
+  const st=document.getElementById('bkStatus').value;items.forEach(i=>i.status=st);msg=`${items.length} item(s) set to ${st}`;subject=`Status updates from ${myName()}`;
+ }else if(kind==='move'){
+  const n=Math.round(+document.getElementById('bkDays').value||0);if(!n){toast('Enter a number of days, e.g. 2 or -3');return}
+  items.forEach(i=>{MILESTONES.forEach(l=>{const d=msDate(i,l);if(d)i[MS_FIELD[l]]=dateShift(d,n)});if(i.dueDate)i.dueDate=i.designDate||dateShift(i.dueDate,n)});
+  msg=`${items.length} item(s) moved ${n>0?'later':'earlier'} by ${Math.abs(n)} day(s)`;subject=`Dates moved by ${myName()}`;
+ }else if(kind==='delete'){
+  if(!await confirmBox(`Delete ${items.length} item(s) from the calendar? People assigned to them are emailed. This cannot be undone.`,{title:'Delete ticked items?',ok:'Delete '+items.length,danger:true}))return;
+  const ids=new Set(items.map(i=>i.id));db.items=db.items.filter(i=>!ids.has(i.id));bulkSel.clear();
+  if(!await save())return;toast(items.length+' item(s) deleted');
+  notify(items.flatMap(g=>[...new Set(MILESTONES.map(l=>assigneeOf(g,l)).filter(Boolean))].map(to=>note(to,'removed',g,`Removed: ${itemLabel(g)}`,`${myName()} removed "${g.title}" from the calendar.`,`${itemLabel(g)} was removed`))),{subject:`Items removed by ${myName()}`});
+  return;
+ }
+ if(!await save())return;toast(msg);
+ notify(items.flatMap(i=>itemNotes(before.get(i.id),i)),{subject});
+}
+
 function afterBoot(){if(!DEEP_LINK)return;if(DEEP_LINK==='mywork')showView('mywork');else{const id=DEEP_LINK.slice(5);const i=db.items.find(x=>x.id===id);if(i){openDay(i.publishDate||iso(new Date()));openItem(id)}else toast('That item is no longer on the calendar')}}
 
 function addPasswordToggles(){
@@ -1511,7 +1681,8 @@ function dialog({title='',eyebrow='',text='',fields=[],ok='Save',cancel='Cancel'
  return new Promise(resolve=>{
   const shade=document.createElement('div');shade.className='dlgshade';
   const fh=f=>{const id='dlg_'+f.name,req=f.required?' required':'',ph=f.placeholder?` placeholder="${escH(f.placeholder)}"`:'';let input;
-   if(f.type==='select')input=`<select id="${id}" name="${f.name}">${(f.options||[]).map(o=>{const v=typeof o==='object'?o.value:o,l=typeof o==='object'?o.label:o;return `<option value="${escH(v)}"${String(v)===String(f.value??'')?' selected':''}>${escH(l)}</option>`}).join('')}</select>`;
+   if(f.type==='people')input=`<div class="pplpick" id="${id}"><input type="search" class="pplfilter" placeholder="Filter by name or team…" aria-label="Filter people"><div class="ppllist">${(f.options||[]).map(o=>`<label class="pplrow" data-q="${escH((o.label+' '+(o.hint||'')).toLowerCase())}"><input type="checkbox" name="${f.name}" value="${escH(o.value)}"${(f.value||[]).includes(o.value)?' checked':''}><span><b>${escH(o.label)}</b>${o.hint?`<small>${escH(o.hint)}</small>`:''}</span></label>`).join('')}</div><div class="pplbar"><button type="button" class="linkbtn" data-pall>Tick all shown</button><button type="button" class="linkbtn" data-pnone>Clear</button><span class="pplcount"></span></div></div>`;
+   else if(f.type==='select')input=`<select id="${id}" name="${f.name}">${(f.options||[]).map(o=>{const v=typeof o==='object'?o.value:o,l=typeof o==='object'?o.label:o;return `<option value="${escH(v)}"${String(v)===String(f.value??'')?' selected':''}>${escH(l)}</option>`}).join('')}</select>`;
    else if(f.type==='textarea')input=`<textarea id="${id}" name="${f.name}"${ph}${req}>${escH(f.value)}</textarea>`;
    else input=`<input id="${id}" name="${f.name}" type="${f.type||'text'}" value="${escH(f.value)}"${ph}${req}${f.type==='number'?' step="any" min="0" inputmode="decimal"':''}>`;
    return `<div class="field${f.full?' full':''}"><label for="${id}">${escH(f.label)}${f.required?' <span style="color:var(--ember)">*</span>':''}</label>${input}${f.hint?`<small class="hint">${escH(f.hint)}</small>`:''}</div>`};
@@ -1524,10 +1695,16 @@ function dialog({title='',eyebrow='',text='',fields=[],ok='Save',cancel='Cancel'
   shade.querySelector('[data-x]')?.addEventListener('click',()=>close(null));
   form.addEventListener('submit',e=>{e.preventDefault();const vals={};let miss=null;
    form.querySelectorAll('.field').forEach(x=>x.classList.remove('bad'));
-   fields.forEach(f=>{const el=form.elements[f.name];let v=el.value;if(f.type!=='textarea'&&typeof v==='string')v=v.trim();vals[f.name]=v;if(f.required&&!v&&!miss){miss=f;el.closest('.field').classList.add('bad')}});
-   if(miss){err.textContent=miss.label+' is required';form.elements[miss.name].focus();return}
+   fields.forEach(f=>{if(f.type==='people'){const v=[...form.querySelectorAll(`input[name="${f.name}"]:checked`)].map(x=>x.value);vals[f.name]=v;if(f.required&&!v.length&&!miss){miss=f;form.querySelector('#dlg_'+f.name).closest('.field').classList.add('bad')}return}const el=form.elements[f.name];let v=el.value;if(f.type!=='textarea'&&typeof v==='string')v=v.trim();vals[f.name]=v;if(f.required&&!v&&!miss){miss=f;el.closest('.field').classList.add('bad')}});
+   if(miss){err.textContent=miss.type==='people'?'Tick at least one person':miss.label+' is required';(form.querySelector('#dlg_'+miss.name+' input')||form.elements[miss.name]).focus();return}
    const problem=validate?validate(vals):'';if(problem){err.textContent=problem;return}
    close(fields.length?vals:true)});
+  shade.querySelectorAll('.pplpick').forEach(pk=>{const cnt=()=>{pk.querySelector('.pplcount').textContent=pk.querySelectorAll('input[type=checkbox]:checked').length+' ticked'};
+   pk.querySelector('.pplfilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();pk.querySelectorAll('.pplrow').forEach(r=>r.hidden=!!t&&!r.dataset.q.includes(t))});
+   pk.querySelector('.pplfilter').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+   pk.querySelector('[data-pall]').onclick=()=>{pk.querySelectorAll('.pplrow:not([hidden]) input').forEach(x=>x.checked=true);cnt()};
+   pk.querySelector('[data-pnone]').onclick=()=>{pk.querySelectorAll('.pplrow input').forEach(x=>x.checked=false);cnt()};
+   pk.addEventListener('change',cnt);cnt()});
   document.addEventListener('keydown',onKey,true);
   document.body.appendChild(shade);requestAnimationFrame(()=>shade.classList.add('show'));setTimeout(()=>shade.classList.add('show'),20);
   setTimeout(()=>{const first=form.querySelector('input,select,textarea');(first||form.querySelector('button[type=submit]')).focus();if(first&&first.select&&first.type!=='date')first.select?.()},30);

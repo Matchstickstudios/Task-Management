@@ -15,4 +15,4 @@
 
 **Figma:** https://www.figma.com/design/ezbPRCSOwaghjYKTFhGxAm
 **Live app:** https://taskmanagement.matchstickstudios.in
-**Current version:** 1.7.0 (app) · design file 1.7.0
+**Current version:** 1.8.0 (app) · design file 1.7.0

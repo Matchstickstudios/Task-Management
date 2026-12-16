@@ -2,7 +2,7 @@
 
 **Product:** Matchstick Production System (studio operations dashboard)
 **Live:** https://taskmanagement.matchstickstudios.in
-**Current version:** 1.7.0, design 1.7.0 (see [versioning.md](versioning.md))
+**Current version:** 1.8.0, design 1.7.0 (see [versioning.md](versioning.md))
 **Design file:** [Figma — Matchstick Production System](https://www.figma.com/design/ezbPRCSOwaghjYKTFhGxAm)
 **Source brief:** [Product brief & roadmap](../Matchstick-Studios-Product-Brief-and-Roadmap.md)
 

@@ -7,6 +7,14 @@ after the fact, from the commit history.
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-16
+### Added
+- Calendar filters: person (everyone, me, unassigned or anyone on the team), account, format, step and status. They apply to the grid, the day list and the new item list, and are remembered while the tab is open.
+- Items and assignments list under the calendar: tick items (or tick all shown), then assign any of the four steps to a person, set the status, move every date by a number of days, or delete. This month, upcoming or all dates.
+- Import plan: filter pieces by format, pillar, person or search; tick pieces and assign chosen steps to a person; pick a person for each step on each piece; leave pieces out or bring them back. Re-importing keeps current people unless you change them.
+- Add content: Blog format, post time, status and a person for each step.
+- Assign task: tick one or more people from a filterable list (by name, role or team). Each person gets their own copy of the task and an email.
+
 ## [1.7.0] — 2026-12-14
 ### Added
 - Import a client's content-plan PDF from the calendar. The preview shows every piece, its date, time, format, pillar and brief, and lets you fix titles and dates before importing. Each piece gets Design, Revision, Approval and Post dates and default assignees. Re-importing a revised plan updates it in place.
